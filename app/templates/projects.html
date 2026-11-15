@@ -2,7 +2,7 @@
 {% from "_macros.html" import crumb %}
 {% from "_icons.html" import icon, ring, status, lang_badge with context %}
 {% block title %}Projects{% endblock %}
-{% block crumbs %}{{ crumb("Projects", first=True) }}{% endblock %}
+{% block crumbs %}{% endblock %}
 {% block content %}
 {% set ids = course|selectattr("kind", "equalto", "project")|map(attribute="id")|list %}
 <header class="page-head with-ring">

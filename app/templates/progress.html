@@ -2,7 +2,7 @@
 {% from "_macros.html" import crumb %}
 {% from "_icons.html" import icon, ring, lang_badge with context %}
 {% block title %}My progress{% endblock %}
-{% block crumbs %}{{ crumb("My progress", first=True) }}{% endblock %}
+{% block crumbs %}{% endblock %}
 {% block content %}
 {% set all_ids = course|map(attribute="id")|list %}
 <header class="page-head with-ring">
@@ -56,4 +56,6 @@
     <button type="button" class="btn danger" data-reset-progress>{{ icon("trash", 16) }} Reset everything</button>
   </div>
 </section>
+
+<kr-next-roadmap current="oop" heading="After OOP: where to go next" class="home-next"></kr-next-roadmap>
 {% endblock %}

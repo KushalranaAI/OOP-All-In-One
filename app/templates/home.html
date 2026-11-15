@@ -1,76 +1,121 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon, ring, status, lang_badge with context %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Learn objects by building them{% endblock %}
 {% block content %}
 {% set all_ids = course|map(attribute="id")|list %}
+{% set basics_count = course|selectattr("kind", "equalto", "basics")|list|length %}
 {% set WIDGETS = {'trace': ('Step-through memory', 'play'), 'dispatch': ('Dispatch explorer', 'map'), 'access': ('Access matrix', 'target'), 'builder': ('Class builder', 'builder')} %}
-<div class="dashboard">
-  <section class="hero card">
-    <div class="hero-text">
-      <span class="eyebrow" data-hero-eyebrow>Object-oriented programming · 3 languages</span>
-      <h1 data-hero-title>Understand objects from the inside.</h1>
-      <p class="lead" data-hero-lead>See what a class really is, how an object is born in memory, why <code>self</code>, <code>this</code> and
-        <code>this-&gt;</code> differ, and how a method call finds its code, in Python, C++ and JavaScript side by side.
-        Step through diagrams, edit and run every program, then build five projects.</p>
-      <div class="hero-actions">
-        <a class="btn primary lg" data-hero-cta href="{{ url_for('concept', slug=nav_concepts[0].slug) }}">{{ icon("play", 18) }} <span>Start with: {{ nav_concepts[0].title }}</span></a>
-        <a class="btn lg" href="{{ url_for('track', lang='python') }}">{{ icon("book", 18) }} I need the basics first</a>
+<div class="home">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow" data-hero-eyebrow>Python · C++ · JavaScript · runs locally · no account</p>
+      <h1 data-hero-title>Learn objects by <em>building</em> them.</h1>
+      <p class="lead" data-hero-lead>See how a class becomes an object in memory, why <code>self</code>, <code>this</code> and <code>this-&gt;</code>
+        differ, and how a method call finds its code, in three languages side by side. Then build five projects.</p>
+      <div class="row gap">
+        <a class="btn primary big" data-hero-cta href="{{ url_for('concept', slug=nav_concepts[0].slug) }}"><span>Start learning</span> {{ icon("arrow-right", 18) }}</a>
+        <a class="btn big" href="{{ url_for('track', lang='python') }}" data-basics-link>I need the basics first</a>
+      </div>
+      <p class="hero-stats">
+        <span><b>{{ basics_count }}</b> basics lessons</span>
+        <span><b>{{ nav_concepts|length }}</b> concepts</span>
+        <span><b>{{ nav_projects|length }}</b> projects</span>
+        <span><b>{{ LANGS|length }}</b> languages</span>
+      </p>
+    </div>
+
+    {# A tiny animated object model: Animal <- Dog, and new Dog() creating three objects that share one set of methods. #}
+    {% set wires = ["M98,196 C146,196 150,130 196,130", "M282,130 C320,130 326,52 368,52", "M282,130 C320,130 326,130 368,130", "M282,130 C320,130 326,208 368,208"] %}
+    <div class="hero-visual" aria-hidden="true">
+      <svg viewBox="0 0 470 260" class="hero-svg">
+        <rect x="350" y="14" width="106" height="236" rx="12" class="hero-mem"/>
+        <text x="403" y="10" text-anchor="middle" class="hero-label">heap</text>
+        <path d="M66,170 L66,86" class="hero-wire extends"/>
+        <path d="M60,94 L66,84 L72,94" class="hero-wire"/>
+        {% for d in wires %}
+        <path d="{{ d }}" class="hero-wire"/>
+        {% for k in range(3) %}<circle r="3" class="hero-dot"><animateMotion dur="1.8s" repeatCount="indefinite" begin="{{ -k * 0.6 - loop.index0 * 0.2 }}s" path="{{ d }}"/></circle>{% endfor %}
+        {% endfor %}
+      </svg>
+      {% for x, y, kind, ic, label, sub in [(32, 30, "cls", "braces", "Animal", "class"), (32, 170, "cls", "braces", "Dog", "extends Animal"),
+                                            (196, 104, "ctor", "zap", "new Dog()", "constructor"),
+                                            (372, 26, "obj", "box", "rex", "age 3"), (372, 104, "obj", "box", "fido", "age 5"), (372, 182, "obj", "box", "bella", "age 1")] %}
+      <div class="hero-node {{ kind }}" style="left: {{ '%.2f'|format(x / 470 * 100) }}%; top: {{ '%.2f'|format(y / 340 * 100) }}%">
+        <span class="kind-icon">{{ icon(ic, 14) }}</span><span>{{ label }}</span><small>{{ sub }}</small>
+      </div>
+      {% endfor %}
+      <div class="hero-metrics">
+        <span><small>Objects</small><b class="good">3</b></span>
+        <span><small>Method copies</small><b>1</b></span>
+        <span><small>Languages</small><b>3</b></span>
       </div>
     </div>
-    <div class="hero-ring">
-      {% call ring(all_ids, 150, 12) %}<span class="ring-big"><span data-pct>0</span><small>%</small></span>{% endcall %}
-      <span class="muted small"><span data-count='{{ all_ids|tojson|forceescape }}'></span> pages done</span>
-    </div>
   </section>
 
-  <section class="stats" aria-label="Your stats">
-    <div class="stat-card card"><span class="stat-icon">{{ icon("circle-check") }}</span><div><div class="stat-value" data-stat="done">0</div><div class="muted small">Lessons &amp; concepts done</div></div></div>
-    <div class="stat-card card"><span class="stat-icon">{{ icon("clock") }}</span><div><div class="stat-value" data-stat="time">0 min</div><div class="muted small">Time invested</div></div></div>
-    <div class="stat-card card"><span class="stat-icon">{{ icon("flame") }}</span><div><div class="stat-value" data-stat="streak">0</div><div class="muted small">Day streak <span data-stat="best"></span></div></div></div>
-    <div class="stat-card card"><span class="stat-icon">{{ icon("rocket") }}</span><div><div class="stat-value" data-stat="projects">0 / {{ nav_projects|length }}</div><div class="muted small">Projects finished</div></div></div>
-  </section>
-
-{% if hosted %}
-  <section class="card toolchain">
-    <span class="stat-icon accent">{{ icon("terminal", 20) }}</span>
-    <div>
-      <b>Run every program on your machine</b>
-      <p class="muted small">This hosted copy shows each program's expected output. The local app runs and edits real Python, C++ and JavaScript.</p>
-    </div>
-    <a class="btn primary" href="{{ REPO_URL }}" target="_blank" rel="noopener">{{ icon("download", 16) }} Get it on GitHub</a>
-  </section>
-  {% else %}
-  <section class="card toolchain">
-    <span class="stat-icon accent">{{ icon("terminal", 20) }}</span>
-    <div>
-      <b>Every program runs on your machine</b>
-      <p class="muted small">Press <b>Run</b> on any code block, or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> in an editor. Missing a toolchain? You'll see the expected output instead.</p>
-    </div>
-    <div class="chips">{% for lang, info in LANGS.items() %}<span class="pill {{ 'good' if toolchains[lang] else 'warn' }}" title="{{ toolchains[lang] or 'Not found on PATH' }}">{{ icon("circle-check" if toolchains[lang] else "alert", 13) }} {{ info.name }}{{ '' if toolchains[lang] else ': not installed' }}</span>{% endfor %}</div>
-  </section>
-  {% endif %}
-
-  <section class="card ai-promo" data-ai-promo hidden>
-    <span class="stat-icon accent">{{ icon("sparkles", 20) }}</span>
-    <div>
-      <b>Add an AI tutor in one minute</b>
-      <p class="muted small">Highlight any sentence or press <b>Explain</b> on a code block and ask about it. Use a free local model (Ollama),
-        your own Claude / OpenAI / Gemini key{% if not hosted %}, or keys you keep in <code>.env</code> on this computer, Azure OpenAI included{% endif %}.</p>
-    </div>
-    <button type="button" class="btn primary" data-ai-connect>{{ icon("key", 16) }} Connect AI</button>
-  </section>
-
-  <section data-upnext-section>
-    <div class="section-head"><h2>Up next</h2><a href="{{ url_for('progress') }}" class="small">See your progress {{ icon("arrow-right", 14) }}</a></div>
-    <div class="grid" data-upnext>
-      {% for c in course|selectattr("kind", "equalto", "concept")|list|batch(3)|first %}
-      <a href="{{ c.href }}" class="card link-card lift"><span class="muted small">{{ c.group }}</span><b class="card-title">{{ c.title }}</b><span class="muted small clamp">{{ c.summary }}</span><span class="card-foot"><span class="muted small">{{ icon("clock", 12) }} {{ c.minutes }} min</span></span></a>
-      {% endfor %}
+  <section class="resume" data-resume hidden>
+    <h2 class="section-title">Pick up where you left off</h2>
+    <div class="resume-row" data-resume-row></div>
+    <div class="card home-progress">
+      {% call ring(all_ids, 76, 7) %}<span class="ring-big"><span data-pct>0</span><small>%</small></span>{% endcall %}
+      <div class="stats" aria-label="Your stats">
+        <div class="stat-card"><span class="stat-icon">{{ icon("circle-check") }}</span><div><div class="stat-value" data-stat="done">0</div><div class="muted small">Lessons &amp; concepts done</div></div></div>
+        <div class="stat-card"><span class="stat-icon">{{ icon("clock") }}</span><div><div class="stat-value" data-stat="time">0 min</div><div class="muted small">Time invested</div></div></div>
+        <div class="stat-card"><span class="stat-icon">{{ icon("flame") }}</span><div><div class="stat-value" data-stat="streak">0</div><div class="muted small">Day streak <span data-stat="best"></span></div></div></div>
+        <div class="stat-card"><span class="stat-icon">{{ icon("rocket") }}</span><div><div class="stat-value" data-stat="projects">0 / {{ nav_projects|length }}</div><div class="muted small">Projects finished</div></div></div>
+      </div>
     </div>
   </section>
 
   <section>
-    <div class="section-head"><h2>① Basics: the prerequisites</h2><span class="muted small">Pick the language you know least</span></div>
+    <h2 class="section-title">Four ways in</h2>
+    <div class="entry-grid">
+      {% for href, ic, title, text, basics in [(url_for('track', lang='python'), "book", "Learn the basics", "Variables to modules in Python, C++ or JavaScript: everything the OOP chapters assume.", True),
+                                       (url_for('concepts_index'), "blocks", "Follow the concepts", "Eleven chapters with step-through memory diagrams, runnable code and a quick check.", False),
+                                       (url_for('projects_index'), "rocket", "Build a project", "Five step-by-step builds, from a bank account to a turn-based battle, in all three languages.", False),
+                                       (url_for('playground'), "terminal", "Open the playground", "A scratch editor: write and run Python, C++ or JavaScript right here.", False)] %}
+      <a class="card entry" href="{{ href }}" {% if basics %}data-basics-link{% endif %}>
+        <span class="entry-icon">{{ icon(ic, 20) }}</span>
+        <h3>{{ title }}</h3>
+        <p>{{ text }}</p>
+        <span class="entry-go">Open {{ icon("arrow-right", 14) }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="how">
+    <h2 class="section-title">How it works</h2>
+    <div class="how-grid">
+      {% for ic, t, d in [("book", "Read", "Each chapter starts with why it matters, then the idea with diagrams, then each language."),
+                          ("sliders", "Step through", "Watch an object get created in memory, line by line, and see how a method call is found."),
+                          ("code", "Edit and run", "Every program is editable and runs on your machine. Break it on purpose and see what happens."),
+                          ("rocket", "Build", "Finish with five projects, built step by step and identical in all three languages.")] %}
+      <div class="how-step"><span class="how-num">{{ loop.index }}</span>{{ icon(ic, 18, "how-icon") }}<b>{{ t }}</b><p>{{ d }}</p></div>
+      {% endfor %}
+    </div>
+    {% if hosted %}
+    <div class="card toolchain">
+      <span class="stat-icon">{{ icon("terminal", 20) }}</span>
+      <div><b>Run every program on your machine</b><p class="muted small">This hosted copy shows each program's expected output. The local app runs and edits real Python, C++ and JavaScript.</p></div>
+      <a class="btn primary" href="{{ REPO_URL }}" target="_blank" rel="noopener">{{ icon("download", 16) }} Get it on GitHub</a>
+    </div>
+    {% else %}
+    <div class="card toolchain">
+      <span class="stat-icon">{{ icon("terminal", 20) }}</span>
+      <div><b>Every program runs on your machine</b><p class="muted small">Press <b>Run</b> on any code block, or <kbd>Ctrl</kbd> + <kbd>Enter</kbd> in an editor. Missing a toolchain? You'll see the expected output instead.</p></div>
+      <div class="chips">{% for lang, info in LANGS.items() %}<span class="pill {{ 'good' if toolchains[lang] else 'warn' }}" title="{{ toolchains[lang] or 'Not found on PATH' }}">{{ icon("circle-check" if toolchains[lang] else "alert", 13) }} {{ info.name }}{{ '' if toolchains[lang] else ': not installed' }}</span>{% endfor %}</div>
+    </div>
+    {% endif %}
+    <div class="card ai-promo" data-ai-promo hidden>
+      <span class="stat-icon">{{ icon("sparkles", 20) }}</span>
+      <div><b>Add an AI tutor in one minute</b><p class="muted small">Highlight any sentence or press <b>Explain</b> on a code block and ask about it. Use a free local model (Ollama),
+        your own Claude / OpenAI / Gemini key{% if not hosted %}, or keys you keep in <code>.env</code> on this computer, Azure OpenAI included{% endif %}.</p></div>
+      <button type="button" class="btn primary" data-ai-connect>{{ icon("key", 16) }} Connect AI</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2 class="roadmap-part"><span class="part-no">1</span> Basics: the prerequisites</h2><span class="muted small">Pick the language you know least</span></div>
     <div class="grid">
       {% for lang, info in LANGS.items() %}{% set ids = course|selectattr("lang", "defined")|selectattr("lang", "equalto", lang)|map(attribute="id")|list %}
       <a class="card link-card lift part-card lang-card lc-{{ lang }}" href="{{ url_for('track', lang=lang) }}">
@@ -84,7 +129,7 @@
   </section>
 
   <section>
-    <div class="section-head"><h2>② OOP concepts</h2><a href="{{ url_for('concepts_index') }}" class="small">All concepts {{ icon("arrow-right", 14) }}</a></div>
+    <div class="section-head"><h2 class="roadmap-part"><span class="part-no">2</span> OOP concepts</h2><a href="{{ url_for('concepts_index') }}" class="small">All concepts {{ icon("arrow-right", 14) }}</a></div>
     <div class="grid">
       {% for c in nav_concepts %}
       <a class="card link-card lift concept-card" href="{{ url_for('concept', slug=c.slug) }}">
@@ -98,7 +143,7 @@
   </section>
 
   <section>
-    <div class="section-head"><h2>③ Build real things</h2><a href="{{ url_for('projects_index') }}" class="small">All projects {{ icon("arrow-right", 14) }}</a></div>
+    <div class="section-head"><h2 class="roadmap-part"><span class="part-no">3</span> Build real things</h2><a href="{{ url_for('projects_index') }}" class="small">All projects {{ icon("arrow-right", 14) }}</a></div>
     <div class="grid projects-grid">
       {% for pr in nav_projects %}{% set step_ids = [] %}{% for s in pr.steps %}{% set _ = step_ids.append('s:' ~ pr.slug ~ '/' ~ loop.index) %}{% endfor %}
       <a class="card link-card lift" href="{{ url_for('project', slug=pr.slug) }}">
@@ -109,26 +154,10 @@
       </a>
       {% endfor %}
     </div>
+    <p class="footnote">Also here: the <a href="{{ url_for('class_builder') }}">class builder</a> (design a class, get the code in three languages) and the
+      <a href="{{ url_for('compare') }}">compare cheat sheet</a> (every comparison row in one table).</p>
   </section>
 
-  <section>
-    <div class="section-head"><h2>How to learn here</h2></div>
-    <ol class="how">
-      {% for ic, t, d in [("book", "Read", "Each chapter starts with why it matters, then the idea with diagrams, then each language."),
-                          ("sliders", "Step through", "Watch an object get created in memory, line by line, and see how a method call is found."),
-                          ("code", "Edit and run", "Every program is editable and runs locally. Break it on purpose and see what happens."),
-                          ("rocket", "Build", "Finish with five projects, built step by step and identical in all three languages.")] %}
-      <li class="card"><span class="stat-icon">{{ icon(ic) }}</span><b>{{ t }}</b><span class="muted small">{{ d }}</span></li>
-      {% endfor %}
-    </ol>
-    <details class="pipeline">
-      <summary>The path through the course {{ icon("chevron-down", 14) }}</summary>
-{{ '''flowchart LR
-  B["① Basics<br/>variables, functions,<br/>collections, references"] --> C1["② Classes & objects<br/>how an object is born"]
-  C1 --> C2["encapsulation · lifecycle<br/>inheritance · polymorphism"]
-  C2 --> C3["abstraction · composition<br/>operators · design patterns"]
-  C3 --> P["③ Projects<br/>step-by-step, in all 3 languages"]''' | mermaid }}
-    </details>
-  </section>
+  <kr-next-roadmap current="oop" class="home-next"></kr-next-roadmap>
 </div>
 {% endblock %}

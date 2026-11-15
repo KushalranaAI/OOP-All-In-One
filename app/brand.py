@@ -4,6 +4,8 @@ BRAND = {
     "name": "Kushal Rana",
     "product": "OOP All-in-One",
     "tagline": "Objects in Python · C++ · JavaScript",
+    # The family of roadmaps this course belongs to (the hub lists them all; see static/design/roadmaps.js).
+    "family": {"name": "Learn in Public", "href": "https://kushalranaai.github.io/learn-in-public/"},
     "links": [
         {"id": "portfolio", "label": "Portfolio", "href": "https://kushalranaai.github.io/"},
         {"id": "linkedin", "label": "LinkedIn", "href": "https://www.linkedin.com/in/kushal-rana"},

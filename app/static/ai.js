@@ -302,7 +302,7 @@ How to answer:
   }
 
   // ---------------------------------------------------------------- the panel
-  const app = $(".app");
+  const app = $(".app-body") || $(".app");          // docks beside the content, under the top bar
   const panel = document.createElement("aside");
   panel.className = "ai-panel";
   panel.id = "ai-panel";

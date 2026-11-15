@@ -4,6 +4,9 @@
 
 **[Open the hosted copy →](https://kushalranaai.github.io/OOP-All-In-One/)** (read-only: Run shows each program's expected output. Clone the repo to run code.)
 
+Part of **[Learn in Public](https://kushalranaai.github.io/learn-in-public/)**: free, connected roadmaps from your first class to
+production AI systems. Up next after this course: [Python Projects](https://github.com/KushalranaAI/Python-Projects).
+
 **An interactive local website that teaches object-oriented programming in three languages side by side.** It
 covers the prerequisite basics, how an object is actually born in memory, and every core OOP idea with diagrams you
 can step through. It ends with five projects you build step by step. Every program has a ▶ Run button.
@@ -43,12 +46,21 @@ A switch at the top of every page shows **Py**, **C++**, **JS**, or **All** thre
 Your choice is remembered. Learn one language, or compare how the same idea looks in each.
 
 ## The app
-It shares its design system with [ML 1 → 100](https://github.com/KushalranaAI/machine-learning-1-to-100) and System Learn:
-the same tokens, sidebar, cards and progress rings.
+It uses the Learn in Public design system, the same files as [System Learn](https://github.com/KushalranaAI/system_learn),
+LLM 1 → 100, RAG in 30 Days and AI Engineer Path: `app/static/design/tokens.css` and `base.css` (dark first, one emerald
+accent, Inter and JetBrains Mono, vendored so the app works offline). Don't edit those two files here; they are
+byte-identical copies, changed in System Learn first. `app/static/app.css` adds only what is specific to this course.
 
-- **Dashboard**: overall progress ring, stats (pages done, time invested, day streak, projects), *Up next* that
-  follows you through the course, and the roadmap of basics, concepts and projects.
-- **Sidebar**: every track with a progress ring and a done / in progress / new marker on each page.
+- **Top bar**: Basics, Concepts, Projects, Playground and Compare, the **Roadmaps** switcher, search, the language switch,
+  your streak, the theme toggle and Ask AI. On a phone the sections move into the menu.
+- **Roadmaps**: `app/static/design/roadmaps.js` is the shared Learn in Public module (its reference copy lives in the
+  [learn-in-public](https://github.com/KushalranaAI/learn-in-public) hub repo). The switcher lists every roadmap, marks
+  this one and the one to take next, and shows your progress in each; Home and My progress end with *Where to go next*.
+  The hosted roadmaps share one origin, so the hub and the other roadmaps can show how far you are here.
+- **Home**: start or continue, *Pick up where you left off* with your progress ring and stats, four ways in, how it
+  works, and the roadmap of basics, concepts and projects.
+- **Course outline**: beside every lesson, concept and project, every track with a progress ring and a done / in progress /
+  new marker on each page.
 - **Search**: <kbd>Ctrl</kbd> + <kbd>K</kbd> (or <kbd>/</kbd>) jumps to any lesson, concept, project or tool.
 - **Lessons**: an *On this page* contents that tracks where you are, a quiz with a score, and **Mark as understood**,
   which suggests the next page.
@@ -57,7 +69,7 @@ the same tokens, sidebar, cards and progress rings.
   reset. Progress is stored only in your browser.
 - **Code**: dark code blocks with Copy and Run, an exit status and timing on every run, and editors with
   <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run.
-- **Light, dark or match system** (button in the top bar), works on phones, keyboard friendly, and respects reduced motion.
+- **Dark by default, light on request** (button in the top bar), works on phones, keyboard friendly, and respects reduced motion.
 
 ### AI tutor (optional, bring your own)
 Press **Ask AI** or <kbd>Ctrl</kbd> + <kbd>/</kbd>. The tutor sees the page you're on, in the language you picked.
@@ -122,6 +134,7 @@ print exactly the same output, which the tests check.
 ```
 start.py                one-command launcher
 app/                    Flask app: content loader, code runner, AI relay, brand.py, templates, static JS/CSS, widgets/
+app/static/design/      shared Learn in Public files: tokens.css, base.css, roadmaps.js (copies, don't edit here)
 content/basics/<lang>/  prerequisite lessons (Markdown)
 content/concepts/NN-*/  index.md + python.md + cpp.md + javascript.md + example.{py,cpp,js} (+ .out)
 content/projects/NN-*/  README.md (requirements, design, steps) + python/ cpp/ javascript/ main files (+ .out)

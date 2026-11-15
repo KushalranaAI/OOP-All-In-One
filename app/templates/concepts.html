@@ -2,7 +2,7 @@
 {% from "_macros.html" import crumb %}
 {% from "_icons.html" import icon, ring, status with context %}
 {% block title %}OOP concepts{% endblock %}
-{% block crumbs %}{{ crumb("OOP concepts", first=True) }}{% endblock %}
+{% block crumbs %}{% endblock %}
 {% block content %}
 {% set items = course|selectattr("kind", "equalto", "concept")|list %}
 {% set ids = items|map(attribute="id")|list %}

@@ -25,6 +25,7 @@
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     terminal: '<path d="m5 8 4 4-4 4M12 16h7"/><rect x="2" y="3" width="20" height="18" rx="3"/>',
   };
+  const KIND_ICON_NAME = { basics: "book", concept: "blocks", project: "rocket" };
   const icon = (n, s = 16) => `<svg class="icon" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
   // ---------------------------------------------------------------- toasts
@@ -122,13 +123,25 @@
     });
     const s = streak(), st = $("[data-streak]");
     if (st) {
-      st.hidden = s.current === 0;
-      st.classList.toggle("on", s.activeToday);
-      st.title = s.activeToday ? "You've learned today: streak safe" : "Learn something today to keep your streak";
-      st.querySelector("b").textContent = s.current;
+      st.classList.toggle("streaking", s.current > 0);
+      st.classList.toggle("today", s.activeToday);
+      st.title = s.current === 0 ? "Your progress" : s.activeToday ? "You've learned today: streak safe" : "Learn something today to keep your streak";
+      st.querySelector(".nav-label").textContent = s.current > 0 ? `${s.current}-day streak` : "Progress";
     }
     paintStats(s);
     paintDashboard();
+    paintFamily();
+  }
+
+  // The Learn in Public "Roadmaps" switcher saves this course's progress, so the hub and the other roadmaps can show it.
+  function paintFamily() {
+    const el = $("[data-roadmaps]");
+    if (!el) return;
+    const done = COURSE.filter((c) => isDone(c.id)).length;
+    el.setAttribute("done", String(done));
+    el.setAttribute("total", String(COURSE.length));
+    const resume = (P.last && BY_ID[P.last] && !isDone(P.last) ? BY_ID[P.last] : null) || (done ? nextAfter(P.last || COURSE[0].id) : null);
+    if (resume) { el.setAttribute("resume-href", resume.href); el.setAttribute("resume-label", resume.title); }
   }
 
   function paintStats(s) {
@@ -150,9 +163,9 @@
     set("projects", `${projects.filter((p) => isDone(p.id)).length} / ${projects.length}`);
   }
 
-  function card(c) {
-    return `<a href="${esc(c.href)}" class="card link-card lift"><span class="muted small">${esc(c.group)}</span><b class="card-title">${esc(c.title)}</b>
-      <span class="muted small clamp">${esc(c.summary)}</span><span class="card-foot">${c.level ? `<span class="pill ${esc(c.level.toLowerCase())}">${esc(c.level)}</span>` : ""}<span class="muted small">${c.minutes} min</span></span></a>`;
+  function resumeCard(c, label, extra = "") {
+    return `<a href="${esc(c.href)}" class="resume-card"><span class="resume-icon">${icon(KIND_ICON_NAME[c.kind] || "book", 18)}</span>
+      <span class="grow"><small>${esc(label)}</small><b>${esc(c.title)}</b>${extra}</span>${icon("arrow", 18)}</a>`;
   }
 
   function paintDashboard() {
@@ -160,19 +173,26 @@
     if (!cta) return;
     const started = Object.keys(P.done).length > 0 || !!P.last;
     if (!started) return;                                     // first visit: keep the server-rendered welcome
-    const all = COURSE.length, done = COURSE.filter((c) => isDone(c.id)).length, s = streak();
+    const all = COURSE.length, done = COURSE.filter((c) => isDone(c.id)).length;
     const resume = P.last && BY_ID[P.last] && !isDone(P.last) ? BY_ID[P.last] : null;
     const next = resume || nextAfter(P.last || COURSE[0].id);
-    $("[data-hero-eyebrow]").textContent = "Welcome back";
-    $("[data-hero-title]").textContent = done >= all ? "You finished the course." : "Pick up where you left off.";
-    $("[data-hero-lead]").textContent = `${done} of ${all} pages done. ${s.current > 1 ? `${s.current}-day streak: keep it going.` : "A little every day beats a lot once."}`;
+    $("[data-hero-eyebrow]").textContent = `Welcome back · ${done} of ${all} pages done`;
+    if (done >= all) $("[data-hero-title]").innerHTML = "You <em>built</em> the whole course.";
     if (next) { cta.href = next.href; cta.querySelector("span").textContent = `${resume ? "Continue" : "Next"}: ${next.title}`; }
     else cta.hidden = true;
-    const upnext = [];
-    for (let c = next; c && upnext.length < 3 && !upnext.includes(c); c = nextAfter(c.id)) upnext.push(c);
-    const box = $("[data-upnext]");
-    if (upnext.length) box.innerHTML = upnext.map(card).join("");
-    else $("[data-upnext-section]").hidden = true;
+    // "Pick up where you left off": the page to resume, then a project you have started
+    const cards = [];
+    if (next) cards.push(resumeCard(next, `${resume ? "Continue" : "Up next"} · ${next.group}`));
+    const project = COURSE.filter((c) => c.kind === "project" && !isDone(c.id)).map((p) => {
+      const slug = p.id.slice(2), steps = projectSteps(slug);
+      return { p, steps, built: Array.from({ length: steps }, (_, i) => `s:${slug}/${i + 1}`).filter(isDone).length };
+    }).find((x) => x.built > 0 && x.p !== next);
+    if (project) cards.push(resumeCard(project.p, `Project · step ${project.built + 1} of ${project.steps}`,
+      `<span class="meter"><span style="width:${(project.built / project.steps) * 100}%"></span></span>`));
+    const after = next && nextAfter(next.id);
+    if (cards.length < 2 && after && after !== next) cards.push(resumeCard(after, `Then · ${after.group}`));
+    $("[data-resume-row]").innerHTML = cards.join("");
+    $("[data-resume]").hidden = false;
   }
 
   // completion buttons and project step checks
@@ -207,41 +227,46 @@
   }
 
   // ---------------------------------------------------------------- theme
-  const ORDER = ["system", "light", "dark"], LABEL = { system: "Match system", light: "Light", dark: "Dark" };
+  // ---------------------------------------------------------------- theme: dark by default, light on request (same as every Learn in Public app)
   const themeBtn = $("[data-theme-toggle]");
-  function applyTheme(pref) {
-    root.dataset.themePref = pref;
-    root.dataset.theme = pref === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : pref;
-    const next = ORDER[(ORDER.indexOf(pref) + 1) % ORDER.length];
-    themeBtn.setAttribute("aria-label", `Theme: ${LABEL[pref]}. Switch to ${LABEL[next]}`);
-    themeBtn.title = `Theme: ${LABEL[pref]}`;
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+    const other = theme === "dark" ? "light" : "dark";
+    themeBtn.setAttribute("aria-label", `Switch to the ${other} theme`);
+    themeBtn.title = `Switch to the ${other} theme`;
   }
   themeBtn.addEventListener("click", () => {
-    const next = ORDER[(ORDER.indexOf(root.dataset.themePref) + 1) % ORDER.length];
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
     try { localStorage.setItem("oop-theme", next); } catch {}
     applyTheme(next);
     rerenderDiagrams();
   });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    if (root.dataset.themePref === "system") { applyTheme("system"); rerenderDiagrams(); }
-  });
-  applyTheme(root.dataset.themePref || "system");
+  applyTheme(root.dataset.theme === "light" ? "light" : "dark");
 
   // ---------------------------------------------------------------- diagrams (only visible ones: hidden elements can't be measured)
+  const FONT = '"Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   function mermaidTheme() {
     const dark = root.dataset.theme === "dark";
-    return { startOnLoad: false, securityLevel: "strict", theme: "base",
+    return { startOnLoad: false, securityLevel: "strict", theme: "base", fontFamily: FONT,
       themeVariables: dark
-        ? { darkMode: true, background: "#131722", primaryColor: "#1f2440", primaryTextColor: "#eceff8", primaryBorderColor: "#5b5ef0",
-            secondaryColor: "#1a1f2d", tertiaryColor: "#1a1f2d", lineColor: "#98a1b8", textColor: "#c0c6d8", mainBkg: "#1f2440", nodeBorder: "#5b5ef0",
-            clusterBkg: "#1a1f2d", edgeLabelBackground: "#131722", classText: "#eceff8" }
-        : { background: "#ffffff", primaryColor: "#eceeff", primaryTextColor: "#161a2b", primaryBorderColor: "#4f46e5",
-            secondaryColor: "#f1f2f8", tertiaryColor: "#f7f7fb", lineColor: "#5f677c", textColor: "#3f465b", mainBkg: "#eceeff", nodeBorder: "#4f46e5",
-            clusterBkg: "#f7f7fb", edgeLabelBackground: "#ffffff", classText: "#161a2b" } };
+        ? { darkMode: true, fontFamily: FONT, background: "#141821", primaryColor: "#14231f", primaryTextColor: "#e8ebf2", primaryBorderColor: "#10b981",
+            secondaryColor: "#1a1f2a", tertiaryColor: "#1a1f2a", lineColor: "#828aa0", textColor: "#b9c0cf", mainBkg: "#14231f", nodeBorder: "#10b981",
+            clusterBkg: "#1a1f2a", clusterBorder: "#2e3546", edgeLabelBackground: "#141821", classText: "#e8ebf2" }
+        : { fontFamily: FONT, background: "#ffffff", primaryColor: "#e7f6ef", primaryTextColor: "#11151c", primaryBorderColor: "#059669",
+            secondaryColor: "#f1f3f7", tertiaryColor: "#f4f6f9", lineColor: "#636c7e", textColor: "#374151", mainBkg: "#e7f6ef", nodeBorder: "#059669",
+            clusterBkg: "#f4f6f9", clusterBorder: "#cfd6e1", edgeLabelBackground: "#ffffff", classText: "#11151c" } };
   }
   if (window.mermaid) mermaid.initialize(mermaidTheme());
+  // Mermaid sizes each box from its label's width, so nothing is drawn until Inter has loaded; otherwise labels are
+  // measured in a fallback font and clipped. fonts.ready alone can resolve before the font is even requested, so ask
+  // for it explicitly, and give up after 3 s rather than show no diagrams.
+  let diagramsReady = false;
+  const fontsIn = document.fonts
+    ? Promise.race([Promise.all(["400 16px", "600 16px"].map((f) => document.fonts.load(`${f} "Inter Variable"`))), new Promise((r) => setTimeout(r, 3000))]).catch(() => {})
+    : Promise.resolve();
   window.renderDiagrams = function () {
-    if (!window.mermaid) return;
+    if (!window.mermaid || !diagramsReady) return;
     const nodes = $$("pre.mermaid:not([data-processed])").filter((n) => n.offsetParent !== null);
     nodes.forEach((n) => { if (n.dataset.src === undefined) n.dataset.src = n.textContent; });
     if (nodes.length) mermaid.run({ nodes }).catch(console.error);
@@ -259,18 +284,30 @@
     root.dataset.lang = lang;
     try { localStorage.setItem("oop-lang", lang); } catch {}
     $$("[data-set-lang]").forEach((b) => { b.classList.toggle("active", b.dataset.setLang === lang); b.setAttribute("aria-pressed", b.dataset.setLang === lang); });
+    $$("[data-lang-select]").forEach((sel) => { sel.value = lang; });
+    const track = lang === "all" ? "python" : lang;               // "Basics" opens the track for the language you picked
+    $$("[data-basics-link]").forEach((a) => { a.href = `${BASE}/basics/${track}/`; });
     window.renderDiagrams();
     document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
   }
   $$("[data-set-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.setLang)));
+  $$("[data-lang-select]").forEach((sel) => sel.addEventListener("change", () => setLang(sel.value)));
   setLang(root.dataset.lang || "python");
 
-  // ---------------------------------------------------------------- sidebar (mobile drawer)
-  const sidebar = $("#sidebar"), scrim = $("[data-close-menu]");
-  const menu = (open) => { sidebar.classList.toggle("open", open); scrim.hidden = !open; };
-  $("[data-menu]").addEventListener("click", () => menu(!sidebar.classList.contains("open")));
-  scrim.addEventListener("click", () => menu(false));
-  $(".sidebar .active")?.scrollIntoView({ block: "nearest" });
+  // ---------------------------------------------------------------- course outline (beside lessons; a drawer on narrow screens)
+  const outline = $("#outline"), scrim = $("[data-close-menu]"), menuBtn = $("[data-menu]");
+  const menu = (open) => {
+    if (!outline) return;
+    outline.classList.toggle("open", open);
+    scrim.hidden = !open;
+    menuBtn?.setAttribute("aria-expanded", String(open));
+    if (open) $("a.active, a", outline)?.focus({ preventScroll: true });
+  };
+  menuBtn?.addEventListener("click", () => menu(!outline.classList.contains("open")));
+  scrim?.addEventListener("click", () => menu(false));
+  outline?.addEventListener("click", (e) => { if (e.target.closest("a")) menu(false); });
+  const activeLink = $(".nav-section a.active", outline || document);
+  if (activeLink && outline) outline.scrollTop = Math.max(0, activeLink.offsetTop - outline.clientHeight / 2);
 
   // reading progress
   const bar = $(".read-progress > div");
@@ -422,7 +459,7 @@
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => (en.isIntersecting ? visible.add(en.target) : visible.delete(en.target)));
       const top = targets.find((t) => visible.has(t)) || targets.filter((t) => t.getBoundingClientRect().top < 120).pop();
-      tocLinks.forEach((a) => a.classList.toggle("active", top && a.hash === `#${top.id}`));
+      tocLinks.forEach((a) => a.classList.toggle("active", !!top && a.hash === `#${top.id}`));   // a boolean: undefined would flip it
     }, { rootMargin: "-60px 0px -60% 0px" });
     targets.forEach((t) => io.observe(t));
   }
@@ -493,7 +530,7 @@
   // ---------------------------------------------------------------- command palette (Ctrl/⌘ K or /)
   const pal = $("[data-palette-root]"), input = $("input", pal), list = $(".palette-list", pal);
   const KIND_ICON = { basics: "book", concept: "blocks", project: "rocket", page: "arrow" };
-  const PAGES = [["Dashboard", "/"], ["My progress", "/progress"], ["Playground", "/playground"], ["Class builder", "/class-builder"],
+  const PAGES = [["Home", "/"], ["My progress", "/progress"], ["Playground", "/playground"], ["Class builder", "/class-builder"],
                  ["Compare cheat sheet", "/compare"], ["All OOP concepts", "/concepts/"], ["All projects", "/projects/"]]
     .map(([title, href]) => ({ id: href, kind: "page", group: "Go to", title, summary: "", href: BASE + href }));
   const ENTRIES = [...PAGES, ...COURSE];
@@ -558,6 +595,7 @@
   }
 
   paint();
-  window.renderDiagrams();
+  // Diagrams measure their labels, so the first drawing waits for Inter (see fontsIn above).
+  fontsIn.then(() => { diagramsReady = true; window.renderDiagrams(); });
   onScroll();
 })();

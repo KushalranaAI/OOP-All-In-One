@@ -1,6 +1,6 @@
-{% from "_icons.html" import icon, built_by, brand_mark, ring, status, lang_badge with context %}
+{% from "_icons.html" import icon, credit, brand_mark, ring, status, lang_badge with context %}
 <!doctype html>
-<html lang="en" data-lang="python">
+<html lang="en" data-lang="python" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,121 +9,145 @@
   {% if hosted %}<meta name="hosted" content="1">{% endif %}
   {% if live_reload %}<meta name="live-reload" content="1">{% endif %}
   <title>{% block title %}Learn OOP in Python, C++ & JavaScript{% endblock %} · {{ BRAND.product }}</title>
-  <meta name="description" content="An interactive course on object-oriented programming in Python, C++ and JavaScript: step-through memory traces, runnable code and step-by-step projects. Built by {{ BRAND.name }}.">
+  <meta name="description" content="An interactive course on object-oriented programming in Python, C++ and JavaScript: step-through memory traces, runnable code and step-by-step projects. Part of Learn in Public, built by {{ BRAND.name }}.">
   <meta name="author" content="{{ BRAND.name }}">
-  <meta property="og:title" content="{{ BRAND.product }} - by {{ BRAND.name }}">
+  <meta property="og:site_name" content="{{ BRAND.product }}">
+  <meta property="og:title" content="{{ BRAND.product }} - built by {{ BRAND.name }}">
   <meta property="og:description" content="Understand objects from the inside, in Python, C++ and JavaScript side by side.">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="twitter:site" content="@KushalranaAI">
+  <meta name="theme-color" content="#0a0c10">
   <link rel="me" href="{{ BRAND.links[0].href }}">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f46e5'/%3E%3Crect x='11' y='6' width='10' height='7' rx='2' fill='%23fff'/%3E%3Cpath d='M16 13v3.5M10 20v-3.5h12V20' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='6' y='20' width='8' height='6' rx='1.8' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='18' y='20' width='8' height='6' rx='1.8' fill='%23fff' fill-opacity='.55'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cg fill='none' stroke='%2303130c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 7.5l7.5 4.2v8.6L16 24.5l-7.5-4.2v-8.6z'/%3E%3Cpath d='M8.5 11.7 16 16l7.5-4.3M16 16v8.5'/%3E%3C/g%3E%3C/svg%3E">
   <script>
-    (function () {     // before first paint, so there is no flash of the wrong theme or language
-      var d = document.documentElement, t = "system";
-      try { d.dataset.lang = localStorage.getItem("oop-lang") || "python"; t = localStorage.getItem("oop-theme") || "system"; } catch (e) {}
-      d.dataset.themePref = t;
-      d.dataset.theme = t === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t;
+    (function () {     // before first paint, so there is no flash of the wrong theme or language. Dark unless you chose light.
+      var d = document.documentElement, t = "dark";
+      try { d.dataset.lang = localStorage.getItem("oop-lang") || "python"; t = localStorage.getItem("oop-theme") === "light" ? "light" : "dark"; } catch (e) {}
+      d.dataset.theme = t;
+      d.style.colorScheme = t;
     })();
   </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fonts/fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='design/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='design/base.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/hljs-dark.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script type="module" src="{{ url_for('static', filename='design/roadmaps.js') }}"></script>
 </head>
+{% set path = request.path %}
+{% set cur = request.script_root ~ request.path %}
+{% set has_outline = path.startswith('/basics/') or path.startswith('/concepts/') or path.startswith('/projects/') %}
 <body data-page="{% block page_id %}{% endblock %}">
 <div class="app">
   <a href="#main" class="skip-link">Skip to content</a>
 
-  <nav class="sidebar" id="sidebar" aria-label="Course navigation">
-    <a href="{{ url_for('home') }}" class="brand">
-      <span class="brand-mark">{{ brand_mark(30) }}</span>
-      <span><b>{{ BRAND.product }}</b><small>{{ BRAND.tagline }}</small></span>
-    </a>
-
-    {% set cur = request.path %}
-    <ul class="side-links">
-      {% for href, label, ic in [(url_for('home'), 'Dashboard', 'home'), (url_for('progress'), 'My progress', 'trophy'),
-                                 (url_for('playground'), 'Playground', 'terminal'), (url_for('class_builder'), 'Class builder', 'builder'),
-                                 (url_for('compare'), 'Compare cheat sheet', 'compare')] %}
-      {% set active = cur == href %}
-      <li><a href="{{ href }}" class="{{ 'active' if active }}" {% if active %}aria-current="page"{% endif %}>{{ icon(ic) }} {{ label }}</a></li>
+  <header class="nav">
+    <button type="button" class="icon-btn menu-btn" data-menu aria-label="Course outline" aria-controls="outline" aria-expanded="false">{{ icon("menu") }}</button>
+    <a href="{{ url_for('home') }}" class="brand" aria-label="{{ BRAND.product }}, home">{{ brand_mark(26) }} <span>{{ BRAND.product }}</span></a>
+    <nav aria-label="Main">
+      {% for href, label, ic, prefix in [(url_for('track', lang='python'), 'Basics', 'book', '/basics/'), (url_for('concepts_index'), 'Concepts', 'blocks', '/concepts/'),
+                                         (url_for('projects_index'), 'Projects', 'rocket', '/projects/'), (url_for('playground'), 'Playground', 'terminal', '/playground'),
+                                         (url_for('compare'), 'Compare', 'compare', '/compare')] %}
+      {% set active = path.startswith(prefix) %}
+      <a href="{{ href }}" class="{{ 'active' if active }}" {% if active %}aria-current="page"{% endif %} title="{{ label }}" {% if prefix == '/basics/' %}data-basics-link{% endif %}>{{ icon(ic, 16) }} <span class="nav-label">{{ label }}</span></a>
       {% endfor %}
-    </ul>
+    </nav>
+    <kr-roadmaps current="oop" data-roadmaps></kr-roadmaps>
+    <span class="grow"></span>
+    <button type="button" class="search-btn" data-palette aria-label="Search the course">{{ icon("search", 15) }}<span>Search</span><kbd>Ctrl K</kbd></button>
+    <div class="lang-switch segmented" role="group" aria-label="Code language">
+      {% for lang, info in LANGS.items() %}<button type="button" data-set-lang="{{ lang }}" title="Show {{ info.name }}">{{ lang_badge(lang) }}<span class="ls-name">{{ info.name }}</span></button>{% endfor %}
+      <button type="button" data-set-lang="all" title="All three side by side">{{ icon("compare", 14) }}<span class="ls-name">All</span></button>
+    </div>
+    <select class="lang-select" data-lang-select aria-label="Code language">
+      {% for lang, info in LANGS.items() %}<option value="{{ lang }}">{{ {"python": "Py", "cpp": "C++", "javascript": "JS"}[lang] }}</option>{% endfor %}
+      <option value="all">All 3</option>
+    </select>
+    <a href="{{ url_for('progress') }}" class="nav-progress{{ ' active' if path == '/progress' }}" data-streak title="Your progress">{{ icon("trophy", 15, "i-trophy") }}{{ icon("flame", 15, "i-flame") }} <span class="nav-label">Progress</span></a>
+    <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme">{{ icon("sun", 18, "t-light") }}{{ icon("moon", 18, "t-dark") }}</button>
+    <button type="button" class="ai-chip" data-ai-toggle aria-pressed="false" aria-controls="ai-panel" title="Ask the AI tutor (Ctrl+/)">{{ icon("sparkles", 14) }} <span class="nav-label">Ask AI</span></button>
+    <div class="read-progress" aria-hidden="true"><div></div></div>
+  </header>
 
-    <div class="side-heading"><span>Curriculum</span><span class="muted" data-count='{{ course|map(attribute="id")|list|tojson|forceescape }}'></span></div>
+  {% if hosted %}
+  <div class="hosted-banner" role="note">{{ icon("info", 15) }}<span>Hosted preview: Run shows each program's expected output.
+    To run and edit code on your machine, <a href="{{ REPO_URL }}" target="_blank" rel="noopener">clone the repo</a> and run <code>python start.py</code>.</span></div>
+  {% endif %}
 
-    {% for lang, info in LANGS.items() %}
-    {% set ids = course|selectattr("lang", "defined")|selectattr("lang", "equalto", lang)|map(attribute="id")|list %}
-    <details class="nav-section" {% if cur.startswith('/basics/' ~ lang) %}open{% endif %}>
-      <summary>
-        {% call ring(ids) %}{{ lang_badge(lang) }}{% endcall %}
-        <span class="nav-title">{{ info.name }} basics</span>
-        <span class="muted count" data-count='{{ ids|tojson|forceescape }}'></span>
-        {{ icon("chevron-down", 14, "caret") }}
-      </summary>
-      <ul>
-        <li><a href="{{ url_for('track', lang=lang) }}" class="{{ 'active' if cur == url_for('track', lang=lang) }}">{{ icon("list", 15) }}<span>Overview</span></a></li>
-        {% for l in nav_basics[lang] %}{% set href = url_for('lesson', lang=lang, slug=l.slug) %}
-        <li><a href="{{ href }}" class="{{ 'active' if cur == href }}" {% if cur == href %}aria-current="page"{% endif %}>{{ status('b:' ~ lang ~ '/' ~ l.slug) }}<span>{{ l.title }}</span></a></li>
+  <div class="app-body{{ ' has-outline' if has_outline }}">
+    <nav class="outline" id="outline" aria-label="Course outline">
+      <ul class="outline-main">
+        {% for href, label, ic, prefix in [(url_for('home'), 'Home', 'home', None), (url_for('track', lang='python'), 'Basics', 'book', '/basics/'),
+                                           (url_for('concepts_index'), 'OOP concepts', 'blocks', '/concepts/'), (url_for('projects_index'), 'Projects', 'rocket', '/projects/'),
+                                           (url_for('playground'), 'Playground', 'terminal', '/playground'), (url_for('compare'), 'Compare cheat sheet', 'compare', '/compare'),
+                                           (url_for('class_builder'), 'Class builder', 'builder', '/class-builder'), (url_for('progress'), 'My progress', 'trophy', '/progress')] %}
+        {% set active = (path == '/') if prefix is none else path.startswith(prefix) %}
+        <li><a href="{{ href }}" class="{{ 'active' if active }}" {% if active %}aria-current="page"{% endif %}>{{ icon(ic, 16) }} {{ label }}</a></li>
         {% endfor %}
       </ul>
-    </details>
-    {% endfor %}
 
-    {% set cids = course|selectattr("kind", "equalto", "concept")|map(attribute="id")|list %}
-    <details class="nav-section" {% if cur.startswith('/concepts') or cur == '/' %}open{% endif %}>
-      <summary>
-        {% call ring(cids) %}{{ icon("blocks", 12) }}{% endcall %}
-        <span class="nav-title">OOP concepts</span>
-        <span class="muted count" data-count='{{ cids|tojson|forceescape }}'></span>
-        {{ icon("chevron-down", 14, "caret") }}
-      </summary>
-      <ul>
-        {% for c in nav_concepts %}{% set href = url_for('concept', slug=c.slug) %}
-        <li><a href="{{ href }}" class="{{ 'active' if cur == href }}" {% if cur == href %}aria-current="page"{% endif %}>{{ status('c:' ~ c.slug) }}<span>{{ c.title }}</span></a></li>
-        {% endfor %}
-      </ul>
-    </details>
+      <div class="side-heading"><span>Course</span><span class="muted" data-count='{{ course|map(attribute="id")|list|tojson|forceescape }}'></span></div>
 
-    {% set pids = course|selectattr("kind", "equalto", "project")|map(attribute="id")|list %}
-    <details class="nav-section" {% if cur.startswith('/projects') %}open{% endif %}>
-      <summary>
-        {% call ring(pids) %}{{ icon("rocket", 12) }}{% endcall %}
-        <span class="nav-title">Projects</span>
-        <span class="muted count" data-count='{{ pids|tojson|forceescape }}'></span>
-        {{ icon("chevron-down", 14, "caret") }}
-      </summary>
-      <ul>
-        {% for pr in nav_projects %}{% set href = url_for('project', slug=pr.slug) %}
-        <li><a href="{{ href }}" class="{{ 'active' if cur == href }}" {% if cur == href %}aria-current="page"{% endif %}>{{ status('p:' ~ pr.slug) }}<span>{{ pr.title }}</span></a></li>
-        {% endfor %}
-      </ul>
-    </details>
+      {% for lang, info in LANGS.items() %}
+      {% set ids = course|selectattr("lang", "defined")|selectattr("lang", "equalto", lang)|map(attribute="id")|list %}
+      <details class="nav-section" {% if path.startswith('/basics/' ~ lang) %}open{% endif %}>
+        <summary>
+          {% call ring(ids) %}{{ lang_badge(lang) }}{% endcall %}
+          <span class="nav-title">{{ info.name }} basics</span>
+          <span class="muted count" data-count='{{ ids|tojson|forceescape }}'></span>
+          {{ icon("chevron-down", 14, "caret") }}
+        </summary>
+        <ul>
+          <li><a href="{{ url_for('track', lang=lang) }}" class="{{ 'active' if cur == url_for('track', lang=lang) }}">{{ icon("list", 15) }}<span>Overview</span></a></li>
+          {% for l in nav_basics[lang] %}{% set href = url_for('lesson', lang=lang, slug=l.slug) %}
+          <li><a href="{{ href }}" class="{{ 'active' if cur == href }}" {% if cur == href %}aria-current="page"{% endif %}>{{ status('b:' ~ lang ~ '/' ~ l.slug) }}<span>{{ l.title }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endfor %}
 
-    {{ built_by("side-brand") }}
-  </nav>
-  <div class="scrim" data-close-menu hidden></div>
+      {% set cids = course|selectattr("kind", "equalto", "concept")|map(attribute="id")|list %}
+      <details class="nav-section" {% if path.startswith('/concepts') or path == '/' %}open{% endif %}>
+        <summary>
+          {% call ring(cids) %}{{ icon("blocks", 12) }}{% endcall %}
+          <span class="nav-title">OOP concepts</span>
+          <span class="muted count" data-count='{{ cids|tojson|forceescape }}'></span>
+          {{ icon("chevron-down", 14, "caret") }}
+        </summary>
+        <ul>
+          {% for c in nav_concepts %}{% set href = url_for('concept', slug=c.slug) %}
+          <li><a href="{{ href }}" class="{{ 'active' if cur == href }}" {% if cur == href %}aria-current="page"{% endif %}>{{ status('c:' ~ c.slug) }}<span>{{ c.title }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </details>
 
-  <div class="content">
-    {% if hosted %}
-    <div class="hosted-banner" role="note">{{ icon("info", 15) }}<span>Hosted preview: Run shows each program's expected output.
-      To run and edit code on your machine, <a href="{{ REPO_URL }}" target="_blank" rel="noopener">clone the repo</a> and run <code>python start.py</code>.</span></div>
-    {% endif %}
-    <header class="topbar">
-      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Toggle navigation" aria-controls="sidebar">{{ icon("menu") }}</button>
-      <nav class="crumbs" aria-label="Breadcrumb">{% block crumbs %}<span class="crumb"><span aria-current="page">Dashboard</span></span>{% endblock %}</nav>
-      <div class="top-actions">
-        <div class="lang-switch segmented" role="group" aria-label="Code language">
-          {% for lang, info in LANGS.items() %}<button type="button" data-set-lang="{{ lang }}" title="Show {{ info.name }}">{{ lang_badge(lang) }}<span class="ls-name">{{ info.name }}</span></button>{% endfor %}
-          <button type="button" data-set-lang="all" title="All three side by side">{{ icon("compare", 15) }}<span class="ls-name">All</span></button>
-        </div>
-        <button type="button" class="search-btn" data-palette>{{ icon("search", 16) }}<span>Search</span><kbd>Ctrl K</kbd></button>
-        <a href="{{ url_for('progress') }}" class="streak" data-streak hidden>{{ icon("flame", 16) }} <b></b><span class="sr-only"> day streak</span></a>
-        <button type="button" class="btn ai-toggle" data-ai-toggle aria-pressed="false" aria-controls="ai-panel" title="Ask the AI tutor (Ctrl+/)">{{ icon("sparkles", 16) }}<span>Ask AI</span></button>
-        <button type="button" class="icon-btn" data-theme-toggle>{{ icon("monitor", 18, "t-system") }}{{ icon("sun", 18, "t-light") }}{{ icon("moon", 18, "t-dark") }}</button>
-      </div>
-      <div class="read-progress" aria-hidden="true"><div></div></div>
-    </header>
-    <main id="main" class="main">{% block content %}{% endblock %}</main>
-    <footer class="site-footer">{{ built_by() }}</footer>
+      {% set pids = course|selectattr("kind", "equalto", "project")|map(attribute="id")|list %}
+      <details class="nav-section" {% if path.startswith('/projects') %}open{% endif %}>
+        <summary>
+          {% call ring(pids) %}{{ icon("rocket", 12) }}{% endcall %}
+          <span class="nav-title">Projects</span>
+          <span class="muted count" data-count='{{ pids|tojson|forceescape }}'></span>
+          {{ icon("chevron-down", 14, "caret") }}
+        </summary>
+        <ul>
+          {% for pr in nav_projects %}{% set href = url_for('project', slug=pr.slug) %}
+          <li><a href="{{ href }}" class="{{ 'active' if cur == href }}" {% if cur == href %}aria-current="page"{% endif %}>{{ status('p:' ~ pr.slug) }}<span>{{ pr.title }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </details>
+    </nav>
+    <div class="scrim" data-close-menu hidden></div>
+
+    <div class="content">
+      <main id="main" class="main">
+        {% if false %}{% block crumbs %}{% endblock %}{% endif %}
+        {% set crumbs = self.crumbs()|trim %}
+        {% if crumbs %}<nav class="crumbs" aria-label="Breadcrumb">{{ crumbs }}</nav>{% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
   </div>
+
+  {{ credit() }}
 </div>
 
 <div class="palette-scrim" data-palette-root hidden>
