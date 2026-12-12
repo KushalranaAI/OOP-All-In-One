@@ -40,8 +40,9 @@
   <div class="card overview-card"><h4>{{ icon("builder", 15) }} Class design</h4>{{ p.design | mermaid }}</div>
 </div>
 
+<kr-guide class="kr-announce" name="pip" say="Read this one so you can explain it. At the end I'll ask you to tell it back to me, before you see the key points."></kr-guide>
 <div class="section-head"><h2>Build it step by step</h2><span class="muted small">Code shown for the language selected at the top</span></div>
-<ol class="steps">
+<ol class="steps" id="the-article">
   {% for step in p.steps %}{% set sid = 's:' ~ p.slug ~ '/' ~ loop.index %}
   <li data-step="{{ sid }}">
     <div class="step-head">
@@ -64,6 +65,8 @@
 </div>
 {% if p.body.strip() %}<article class="prose">{{ p.body | md }}</article>{% endif %}
 
+{# the steps have no summary section, so the step titles are the key points #}
+<kr-recall world="oop" lesson-id="p:{{ p.slug }}" title="{{ p.title }}" href="{{ url_for('project', slug=p.slug) }}" source="#the-article" cues='{{ p.steps[:6]|map(attribute="title")|list|tojson|forceescape }}'></kr-recall>
 <div class="finish card">
   <div><b>Built it?</b><p class="muted small">All three versions print the same output. Compare yours with the expected output above.</p></div>
   {{ complete_button('p:' ~ p.slug, "Mark project as done", "Project done") }}

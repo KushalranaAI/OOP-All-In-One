@@ -26,7 +26,8 @@
 
 <div class="with-toc">
   <div class="lesson-body">
-    <section id="idea"><h2 class="section-title">The idea</h2><article class="prose">{{ c.body | md }}</article></section>
+    <kr-guide class="kr-announce" name="pip" say="Read this one so you can explain it. At the end I'll ask you to tell it back to me, before you see the key points."></kr-guide>
+    <section id="idea"><h2 class="section-title">The idea</h2><article class="prose" id="the-article">{{ c.body | md }}</article></section>
 
     {% if c.widgets %}
     <section id="interactive"><h2 class="section-title">Interactive</h2>
@@ -83,6 +84,7 @@
     </section>
     {% endif %}
 
+    <kr-recall world="oop" lesson-id="c:{{ c.slug }}" title="{{ c.title }}" href="{{ url_for('concept', slug=c.slug) }}" source="#the-article"></kr-recall>
     <div class="finish card">
       <div><b>Got it?</b><p class="muted small">Mark it and it counts towards your progress and streak.</p></div>
       {{ complete_button('c:' ~ c.slug, "Mark as understood", "Understood") }}

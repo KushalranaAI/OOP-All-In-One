@@ -31,7 +31,9 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='design/base.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/hljs-dark.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='design/lantern.css') }}">
   <script type="module" src="{{ url_for('static', filename='design/roadmaps.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='design/world.js') }}"></script>
 </head>
 {% set path = request.path %}
 {% set cur = request.script_root ~ request.path %}
@@ -52,6 +54,7 @@
       {% endfor %}
     </nav>
     <kr-roadmaps current="oop" data-roadmaps></kr-roadmaps>
+    <kr-lantern world="oop" label="none"></kr-lantern>
     <span class="grow"></span>
     <button type="button" class="search-btn" data-palette aria-label="Search the course">{{ icon("search", 15) }}<span>Search</span><kbd>Ctrl K</kbd></button>
     <div class="lang-switch segmented" role="group" aria-label="Code language">

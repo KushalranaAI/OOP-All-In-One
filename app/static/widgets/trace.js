@@ -31,7 +31,8 @@
       .tr-row.changed { background: var(--warn-soft); }
       .tr-inline { margin: 2px 6px 6px; }
       .tr-svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
-      .tr-note { margin-top: 10px; padding: 10px 12px; background: var(--accent-soft); border-radius: 10px; min-height: 44px; }
+      .widget kr-guide.kr-host { margin: 10px 0 0; }
+      .tr-note { min-height: 44px; }
       .tr-out { margin-top: 8px; font-family: var(--mono); font-size: 12.5px; background: #0b1020; color: #d7e3ff; border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; }
       .tr-controls { display: flex; align-items: center; gap: 6px; margin: 6px 0 10px; flex-wrap: wrap; }
       .tr-controls input[type=range] { flex: 1; min-width: 120px; }`;
@@ -112,7 +113,7 @@
             <div class="tr-col"><h5>${esc(cfg.heapLabel || "Heap (objects)")}</h5><div class="tr-heap"></div></div><svg class="tr-svg"></svg></div>
         </div>
       </div>
-      <div class="tr-note"></div><pre class="tr-out" hidden></pre>`;
+      <kr-guide class="kr-host" name="boxy" size="84"><div class="tr-note"></div></kr-guide><pre class="tr-out" hidden></pre>`;
     let i = 0;
     const go = (n) => { i = Math.max(0, Math.min(cfg.steps.length - 1, n)); render(el, cfg, i); };
     el.querySelector(".tr-controls").addEventListener("click", (e) => {

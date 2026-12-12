@@ -131,6 +131,7 @@
     paintStats(s);
     paintDashboard();
     paintFamily();
+    paintWorld();
   }
 
   // The Learn in Public "Roadmaps" switcher saves this course's progress, so the hub and the other roadmaps can show it.
@@ -142,6 +143,19 @@
     el.setAttribute("total", String(COURSE.length));
     const resume = (P.last && BY_ID[P.last] && !isDone(P.last) ? BY_ID[P.last] : null) || (done ? nextAfter(P.last || COURSE[0].id) : null);
     if (resume) { el.setAttribute("resume-href", resume.href); el.setAttribute("resume-label", resume.title); }
+  }
+
+  // The Lantern map on the home page: one stop per part of the course (lesson titles repeat across the three languages).
+  // Set through attributes, because this runs before the <kr-world> module has defined the element.
+  function paintWorld() {
+    const el = $("kr-world");
+    if (!el) return;
+    const next = (P.last && BY_ID[P.last] && !isDone(P.last) ? BY_ID[P.last] : null) || nextAfter(P.last);
+    el.setAttribute("places", JSON.stringify([...new Set(COURSE.map((c) => c.group))].map((g) => {
+      const items = COURSE.filter((c) => c.group === g);
+      return { id: g, title: g, href: (items.find((c) => !isDone(c.id)) || items[0]).href, done: items.filter((c) => isDone(c.id)).length, total: items.length };
+    })));
+    if (next) { el.setAttribute("here", next.group); el.setAttribute("resume-href", next.href); el.setAttribute("resume-label", next.title); }
   }
 
   function paintStats(s) {
@@ -250,12 +264,12 @@
     const dark = root.dataset.theme === "dark";
     return { startOnLoad: false, securityLevel: "strict", theme: "base", fontFamily: FONT,
       themeVariables: dark
-        ? { darkMode: true, fontFamily: FONT, background: "#141821", primaryColor: "#14231f", primaryTextColor: "#e8ebf2", primaryBorderColor: "#10b981",
-            secondaryColor: "#1a1f2a", tertiaryColor: "#1a1f2a", lineColor: "#828aa0", textColor: "#b9c0cf", mainBkg: "#14231f", nodeBorder: "#10b981",
-            clusterBkg: "#1a1f2a", clusterBorder: "#2e3546", edgeLabelBackground: "#141821", classText: "#e8ebf2" }
-        : { fontFamily: FONT, background: "#ffffff", primaryColor: "#e7f6ef", primaryTextColor: "#11151c", primaryBorderColor: "#059669",
-            secondaryColor: "#f1f3f7", tertiaryColor: "#f4f6f9", lineColor: "#636c7e", textColor: "#374151", mainBkg: "#e7f6ef", nodeBorder: "#059669",
-            clusterBkg: "#f4f6f9", clusterBorder: "#cfd6e1", edgeLabelBackground: "#ffffff", classText: "#11151c" } };
+        ? { darkMode: true, fontFamily: FONT, background: "#1b1a3a", primaryColor: "#242347", primaryTextColor: "#f1eeff", primaryBorderColor: "#9d8cff",
+            secondaryColor: "#242347", tertiaryColor: "#242347", lineColor: "#9a94bf", textColor: "#cbc6e8", mainBkg: "#242347", nodeBorder: "#9d8cff",
+            clusterBkg: "#242347", clusterBorder: "#3d3b6c", edgeLabelBackground: "#1b1a3a", classText: "#f1eeff" }
+        : { fontFamily: FONT, background: "#fffdf8", primaryColor: "#f3ecdf", primaryTextColor: "#211d3f", primaryBorderColor: "#5b45e0",
+            secondaryColor: "#f3ecdf", tertiaryColor: "#f7f2e8", lineColor: "#696486", textColor: "#433e68", mainBkg: "#f3ecdf", nodeBorder: "#5b45e0",
+            clusterBkg: "#f7f2e8", clusterBorder: "#d7ccb7", edgeLabelBackground: "#fffdf8", classText: "#211d3f" } };
   }
   if (window.mermaid) mermaid.initialize(mermaidTheme());
   // Mermaid sizes each box from its label's width, so nothing is drawn until Inter has loaded; otherwise labels are
