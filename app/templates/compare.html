@@ -10,12 +10,13 @@
   <p class="lead">Every comparison row from every concept, in one table. Click a concept to learn more.</p>
 </header>
 <label class="lab-search wide">{{ icon("search", 16) }}<input type="search" placeholder="Filter rows: constructor, private, virtual…" data-filter-table="compare-all" aria-label="Filter the comparison"></label>
-<div class="table-wrap"><table class="compare" id="compare-all">
+<div class="table-wrap"><table class="compare stacked" id="compare-all">
   <thead><tr><th>Concept</th><th>Aspect</th>{% for lang, info in LANGS.items() %}<th>{{ lang_badge(lang) }} {{ info.name }}</th>{% endfor %}</tr></thead>
   <tbody>
+  {% set names = LANGS.values()|map(attribute="name")|list %}
   {% for c, row in rows %}
   <tr data-group="{{ c.slug }}"><td class="group-cell">{% if loop.first or rows[loop.index0 - 1][0].slug != c.slug %}<a href="{{ url_for('concept', slug=c.slug) }}">{{ c.icon }} {{ c.title }}</a>{% endif %}</td>
-    <th>{{ row[0] }}</th>{% for cell in row[1:] %}<td>{{ cell | md }}</td>{% endfor %}</tr>
+    <th>{{ row[0] }}</th>{% for cell in row[1:] %}<td data-label="{{ names[loop.index0] }}">{{ cell | md }}</td>{% endfor %}</tr>
   {% endfor %}
   </tbody>
 </table></div>

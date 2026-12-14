@@ -363,7 +363,7 @@ pre.mermaid svg { max-width: 100%; height: auto; }
 html[data-lang="python"] .lp:not([data-l="python"]),
 html[data-lang="cpp"] .lp:not([data-l="cpp"]),
 html[data-lang="javascript"] .lp:not([data-l="javascript"]) { display: none; }
-html[data-lang="all"] .lang-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; align-items: start; }
+html[data-lang="all"] .lang-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 20px; align-items: start; }
 .lp { min-width: 0; }
 .lp-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 2px solid var(--lc, var(--border)); font-size: 1.05rem; }
 .lt-python { --lc: var(--py); } .lt-cpp { --lc: var(--cpp); } .lt-javascript { --lc: var(--js); }
@@ -459,7 +459,7 @@ html[data-lang="all"] .lp .prose { font-size: 0.97rem; }
 .part-card .ring .lang-badge { background: none; font-size: 0.8rem; }
 .concept-card .part-top { display: flex; align-items: center; justify-content: space-between; }
 .concept-num { font: 700 0.78rem var(--mono); color: var(--faint); }
-.projects-grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.projects-grid { grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); }
 .project-icon { font-size: 2rem; line-height: 1; margin: 6px 0 2px; }
 .home-next { display: block; margin-top: 48px; }
 .resume-card > .icon:last-child { color: var(--muted); }
@@ -658,3 +658,68 @@ body.resizing { cursor: col-resize; user-select: none; }
 .ai-promo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 8px 0; background: linear-gradient(120deg, var(--brand-soft), transparent 60%), var(--surface); }
 .ai-promo > div { flex: 1; min-width: 240px; }
 .ai-promo p { margin: 2px 0 0; }
+
+/* ---------------------------------------------------------------- small screens (phones and tablets, under 900px)
+   Every control is at least 40px to tap, the top bar stays on one row, and a table that puts the three languages
+   side by side becomes one card per row. Nothing here applies on a laptop. */
+@media (max-width: 900px) {
+  /* top bar: 40px buttons; the language switch becomes the select so the row still fits a tablet */
+  .nav { gap: 6px; }
+  .nav .icon-btn, .nav .search-btn, .nav .ai-chip { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .nav .ai-chip .nav-label, .lang-switch { display: none; }
+  .lang-select { display: block; height: 40px; }
+  .nav > nav a, .nav-progress { min-width: 40px; min-height: 40px; justify-content: center; }
+  .nav .brand { position: relative; }
+  .nav .brand::after { content: ""; position: absolute; inset: -7px; }   /* a 40px tap area around the 26px logo */
+  kr-roadmaps::part(button), kr-lantern::part(button) { min-width: 40px; min-height: 40px; padding: 0; justify-content: center; }
+
+  /* tap targets in the page */
+  .btn, .chip-btn, .w-controls label, .expected summary, .outline-main a, .nav-section summary { min-height: 40px; }
+  .btn.small, .btn.sm, .chip-btn { min-width: 40px; justify-content: center; }
+  .w-controls label { display: inline-flex; align-items: center; gap: 6px; }
+  .w-controls select, .w-controls input:not([type="checkbox"]) { min-height: 40px; font-size: 1rem; }
+  .widget input[type="range"] { height: 40px; }
+  .check { width: 40px; height: 40px; }
+  .lab-search { height: 44px; }
+  .nav-section li a { padding: 11px 8px; }
+  .ai-head .icon-btn { width: 40px; height: 40px; }
+  .ai-title > div { position: relative; }
+  .ai-model::after { content: ""; position: absolute; inset: -6px 0; }   /* the whole title opens the settings */
+  .composer-row textarea { min-height: 40px; font-size: 1rem; }
+
+  /* running text is at least 15px */
+  body { font-size: 15px; }
+  .small, .how-step p, .footnote, .tr-note, .notice, .checklist li, .card p, .table-wrap td, .prose td { font-size: 0.94rem; }
+  .main > .crumbs { margin: -8px 0 4px; }
+  .crumbs a, .section-head a { padding: 10px 0; }
+  .runner-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+
+  /* a wide diagram keeps its text readable (never under 62% of its drawn size) and scrolls inside its box */
+  pre.mermaid svg { min-width: calc(var(--w, 0px) * 0.62); }
+
+  /* the access matrix fits the widget instead of scrolling sideways */
+  .widget table.compare tr th { white-space: normal; padding: 8px; font-size: 0.8rem; }
+  .widget table.compare th small { font-size: 0.72rem; }
+  .widget table.compare td { padding: 10px 4px; }
+  .widget .dp-box small { font-size: 0.75rem; }
+  .widget .tr-mem { padding-right: 24px; }   /* room for the arrow that loops round the right of an object */
+
+  /* comparison tables: a card per row, the three languages stacked (phone) or in three columns (tablet) */
+  table.compare.stacked, table.compare.stacked tbody { display: block; }
+  table.compare.stacked thead, table.compare.stacked tr.head { display: none; }
+  table.compare.stacked tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px 16px; padding: 14px; border-bottom: 1px solid var(--border); }
+  table.compare.stacked tr:last-child { border-bottom: 0; }
+  table.compare.stacked th, table.compare.stacked td { display: block; width: auto; padding: 0; border: 0; background: none; white-space: normal; min-width: 0; overflow-wrap: anywhere; }
+  table.compare.stacked tbody th, table.compare.stacked .group-cell { grid-column: 1 / -1; }
+  table.compare.stacked tbody th { font-size: 0.95rem; }
+  table.compare.stacked .group-cell:empty { display: none; }
+  table.compare.stacked .group-cell a { display: inline-block; padding: 8px 0; color: var(--accent-strong); }
+  table.compare.stacked td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; font: 700 0.68rem var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+}
+@media (max-width: 480px) {
+  .nav { gap: 4px; }
+  .widget { padding: 14px 10px; }
+  .widget table.compare tr th { padding: 6px 4px; font-size: 0.74rem; }   /* the C++ matrix has five columns */
+}
+@media (max-width: 384px) { .nav .brand { display: none; } }   /* the smallest phones: Home is the first link in the menu */
+@media (hover: none) { .kbd-hint { display: none; } }           /* no keyboard to step with on a touch screen */

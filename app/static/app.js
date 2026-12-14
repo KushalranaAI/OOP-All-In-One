@@ -283,7 +283,11 @@
     if (!window.mermaid || !diagramsReady) return;
     const nodes = $$("pre.mermaid:not([data-processed])").filter((n) => n.offsetParent !== null);
     nodes.forEach((n) => { if (n.dataset.src === undefined) n.dataset.src = n.textContent; });
-    if (nodes.length) mermaid.run({ nodes }).catch(console.error);
+    // --w is the diagram's natural width: on a small screen app.css keeps it readable and lets it scroll in its box
+    if (nodes.length) mermaid.run({ nodes }).then(() => nodes.forEach((n) => {
+      const svg = n.querySelector("svg");
+      if (svg && svg.viewBox.baseVal.width) svg.style.setProperty("--w", svg.viewBox.baseVal.width + "px");
+    })).catch(console.error);
   };
   function rerenderDiagrams() {
     if (!window.mermaid) return;

@@ -31,7 +31,7 @@
 
     {% if c.widgets %}
     <section id="interactive"><h2 class="section-title">Interactive</h2>
-      <p class="muted small">{{ icon("keyboard", 14) }} Click a visual, then use <kbd>←</kbd> <kbd>→</kbd> to step.</p>
+      <p class="muted small kbd-hint">{{ icon("keyboard", 14) }} Click a visual, then use <kbd>←</kbd> <kbd>→</kbd> to step.</p>
       {% for w in c.widgets %}
         {% if w.type == 'trace' %}
           <div class="lang-panels">{% for lang, name in w.traces.items() %}
@@ -59,9 +59,10 @@
 
     {% if c.compare %}
     <section id="compare"><h2 class="section-title">Side-by-side comparison</h2>
-      <div class="table-wrap"><table class="compare">
-        <tr><th></th>{% for lang, linfo in LANGS.items() %}<th>{{ lang_badge(lang) }} {{ linfo.name }}</th>{% endfor %}</tr>
-        {% for row in c.compare %}<tr><th>{{ row[0] }}</th>{% for cell in row[1:] %}<td>{{ cell | md }}</td>{% endfor %}</tr>{% endfor %}
+      <div class="table-wrap"><table class="compare stacked">
+        <tr class="head"><th></th>{% for lang, linfo in LANGS.items() %}<th>{{ lang_badge(lang) }} {{ linfo.name }}</th>{% endfor %}</tr>
+        {% set names = LANGS.values()|map(attribute="name")|list %}
+        {% for row in c.compare %}<tr><th>{{ row[0] }}</th>{% for cell in row[1:] %}<td data-label="{{ names[loop.index0] }}">{{ cell | md }}</td>{% endfor %}</tr>{% endfor %}
       </table></div>
     </section>
     {% endif %}
