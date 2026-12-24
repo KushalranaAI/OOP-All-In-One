@@ -1,7 +1,7 @@
 /* ==========================================================================
-   OOP All-in-One
+   Kuna Learn · OOP
    Tokens and shared components come from design/tokens.css and design/base.css, the same files as System Learn,
-   LLM 1 -> 100, RAG in 30 Days and AI Engineer Path (Learn in Public). Load order: fonts, tokens, base, this file.
+   LLM 1 -> 100, RAG in 30 Days and AI Engineer Path (Kuna Learn). Load order: fonts, tokens, base, this file.
    This file adds only what is specific to this course: the course outline, lessons, the language panels, code
    runners, widgets, quizzes, progress and the AI tutor. The old token names below (--surface, --brand ...) are kept
    as aliases of the shared ones, so every component and widget follows the shared palette in dark and light.
@@ -68,9 +68,6 @@ button { cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .row { flex-wrap: wrap; gap: 8px; }
-.hosted-banner { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px 20px; font-size: 0.84rem; background: var(--accent-soft); color: var(--text-2); border-bottom: 1px solid var(--line); }
-.hosted-banner a { font-weight: 600; }
-.hosted-banner .icon { color: var(--accent-strong); }
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 200; background: var(--accent); color: var(--on-accent); padding: 8px 14px; border-radius: var(--r-sm); font-weight: 600; }
 .skip-link:focus { top: 10px; }
 
@@ -100,9 +97,7 @@ label.btn { cursor: pointer; }
 .chip-btn:hover { border-color: var(--accent-line); color: var(--accent-strong); }
 
 .pill .icon { vertical-align: -0.15em; }
-.pill.ok, .pill.beginner { color: var(--good); border-color: color-mix(in srgb, var(--good) 25%, transparent); background: color-mix(in srgb, var(--good) 6%, transparent); }
-.pill.intermediate { color: var(--warm); border-color: color-mix(in srgb, var(--warm) 25%, transparent); background: color-mix(in srgb, var(--warm) 6%, transparent); }
-.pill.advanced { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 25%, transparent); background: color-mix(in srgb, var(--bad) 6%, transparent); }
+.pill.ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 25%, transparent); background: color-mix(in srgb, var(--good) 6%, transparent); }
 
 .lang-badge { display: inline-grid; place-items: center; min-width: 24px; height: 18px; padding: 0 4px; border-radius: 5px; font: 700 0.66rem/1 var(--mono); letter-spacing: -0.02em; flex: none; }
 .lb-python { background: var(--py-soft); color: var(--py); }
@@ -137,6 +132,7 @@ label.btn { cursor: pointer; }
 .brand .logo { border-radius: 8px; }
 .nav nav a, .nav .brand, .nav .ai-chip { white-space: nowrap; }
 .nav .brand { flex: none; }
+.brand small { font: 500 0.8em var(--font); color: var(--muted); margin-left: 4px; }   /* the path name beside "Kuna Learn" */
 .nav .menu-btn { display: none; }
 .nav .search-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 11px; min-width: 168px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: var(--r-sm); font-size: 0.84rem; transition: border-color 0.15s, color 0.15s; }
 .nav .search-btn:hover { border-color: var(--line-2); color: var(--text); }
@@ -147,9 +143,6 @@ label.btn { cursor: pointer; }
 .nav-progress { position: relative; color: var(--muted); padding: 7px 12px; border-radius: var(--r-sm); display: flex; align-items: center; gap: 7px; font-weight: 500; font-size: 0.9rem; white-space: nowrap; transition: color 0.15s, background 0.15s; }
 .nav-progress:hover { color: var(--text); text-decoration: none; background: var(--panel); }
 .nav-progress.active { color: var(--text); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
-.nav-progress .i-flame, .nav-progress.streaking .i-trophy { display: none; }
-.nav-progress.streaking .i-flame { display: block; }
-.nav-progress.today .i-flame { color: var(--warm); }
 .nav .read-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; pointer-events: none; }
 .nav .read-progress > div { height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 [data-theme-toggle] .icon { display: none; }
@@ -227,7 +220,7 @@ label.btn { cursor: pointer; }
   .nav .search-btn { min-width: 0; width: 34px; padding: 0; justify-content: center; }
   .nav .search-btn span, .nav .search-btn kbd { display: none; }
 }
-@media (max-width: 1400px) { .nav > nav .nav-label { display: none; } }   /* five links plus the lantern: icons only, sooner than the shared 1100px */
+@media (max-width: 1400px) { .nav > nav .nav-label { display: none; } }   /* five links plus Review: icons only, sooner than the shared 1100px */
 @media (max-width: 1180px) {
   kr-roadmaps::part(label) { display: none; }
   kr-roadmaps::part(button) { padding: 0; width: 34px; justify-content: center; }
@@ -250,7 +243,7 @@ label.btn { cursor: pointer; }
   .nav .ai-chip .nav-label { display: none; }
 }
 @media print {
-  .nav, .outline, .toc, .toaster, .finish, .credit, .ai-panel, .selection-ask, .hosted-banner { display: none !important; }
+  .nav, .outline, .toc, .toaster, .finish, .credit, .ai-panel, .selection-ask { display: none !important; }
   .main { padding: 0; max-width: none; }
 }
 
@@ -268,11 +261,12 @@ label.btn { cursor: pointer; }
 .section-head .small { display: inline-flex; align-items: center; gap: 4px; }
 .lesson-body h2.section-title { font-size: 1.3rem; margin: 44px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .lesson-body section:first-child > .section-title { margin-top: 8px; }
+#idea > .prose > :first-child { margin-top: 16px; }   /* the body's own first heading opens the page, under the "Why it matters" card */
 .card > .section-head:first-child { margin-top: 0; }
 .section-progress { display: flex; align-items: center; gap: 16px; padding: 14px 18px; }
 .overview-card h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
 .overview-card p:last-child { margin-bottom: 0; }
-.overview-card.wide { margin-bottom: 8px; background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--panel); border-color: var(--accent-line); }
+.overview-card.wide { margin-bottom: 8px; background: var(--panel); border-color: var(--accent-line); }
 .info-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); margin: 20px 0 8px; }
 .info-grid > *, .grid > * { min-width: 0; }
 .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
@@ -282,7 +276,7 @@ label.btn { cursor: pointer; }
 .practise > .muted { margin-right: 4px; }
 
 /* ---------------------------------------------------------------- prose */
-.prose { font-size: 1rem; line-height: 1.75; color: var(--prose); max-width: 76ch; overflow-wrap: anywhere; }
+.prose { overflow-wrap: anywhere; }   /* size, line height, colour and measure come from design/lantern.css */
 .prose strong, .prose h1, .prose h2, .prose h3, .prose h4 { color: var(--text); }
 .prose > :first-child { margin-top: 0; }
 .prose h1 { font-size: 1.8rem; margin: 2em 0 0.5em; }
@@ -293,7 +287,7 @@ label.btn { cursor: pointer; }
 .prose li { margin: 0.3em 0; }
 .prose li::marker { color: var(--muted); }
 .prose hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
-.prose blockquote { margin: 1.4em 0; padding: 12px 18px; border-left: 3px solid var(--accent); color: var(--text-2); background: linear-gradient(90deg, var(--accent-soft), transparent 70%); border-radius: 0 var(--r) var(--r) 0; }
+.prose blockquote { margin: 1.4em 0; padding: 12px 18px; border-left: 3px solid var(--accent); color: var(--text-2); background: var(--panel); border-radius: 0 var(--r) var(--r) 0; }
 .prose blockquote p { margin: 0.35em 0; }
 .prose strong { font-weight: 650; }
 .prose table { display: block; overflow-x: auto; }
@@ -339,7 +333,7 @@ pre code, pre code.hljs { background: transparent; padding: 0; font-size: inheri
 .editor:focus-within { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brand-solid) 60%, transparent); }
 .run-out { border-top: 1px solid rgb(255 255 255 / 0.08); }
 .run-status { display: flex; align-items: center; gap: 6px; padding: 8px 14px 0; font: 600 0.74rem var(--mono); color: #8b95ad; text-transform: uppercase; letter-spacing: 0.05em; }
-.run-status.good { color: #4ade80; }
+.run-status.good { color: var(--good); }
 .run-status.bad { color: #f87171; }
 .output { margin: 0; padding: 8px 14px 14px; background: transparent; color: var(--code-text); font-size: 0.84rem; white-space: pre-wrap; max-height: 360px; overflow: auto; border-radius: 0; }
 .output .err { color: #ffa198; }
@@ -387,9 +381,9 @@ html[data-lang="all"] .lp .prose { font-size: 0.97rem; }
 .toc li a:hover { color: var(--text); }
 .toc li a.active { color: var(--brand); border-left-color: var(--brand-solid); font-weight: 600; }
 
-.finish { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 48px; border-color: var(--accent-line); background: linear-gradient(120deg, var(--accent-soft), transparent 60%), var(--panel); }
+.finish { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 48px; border-color: var(--accent-line); background: var(--panel); }
 .finish p { margin: 2px 0 0; }
-/* Lantern: Pip's announce sits under a card on concept and project pages, so it needs air above */
+/* the one-time lesson note sits under a card on concept and project pages, so it needs air above */
 .main kr-guide.kr-announce { margin-top: 18px; }
 .complete-btn.done .icon { animation: pop 0.3s var(--ease); }
 .prevnext { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
@@ -447,10 +441,10 @@ html[data-lang="all"] .lp .prose { font-size: 0.97rem; }
 .stat-value { font-size: 1.35rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .home-progress { grid-template-columns: 1fr; justify-items: start; } }
 
-.toolchain, .ai-promo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 14px 0 0; background: linear-gradient(120deg, var(--accent-soft), transparent 60%), var(--panel); border-color: var(--accent-line); }
+.toolchain, .ai-promo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 14px 0 0; background: var(--panel); border-color: var(--accent-line); }
 .toolchain > div, .ai-promo > div { flex: 1; min-width: 240px; }
 .toolchain p, .ai-promo p { margin: 2px 0 0; }
-.ai-promo { background: linear-gradient(120deg, color-mix(in srgb, var(--ai) 10%, transparent), transparent 60%), var(--panel); border-color: color-mix(in srgb, var(--ai) 30%, transparent); }
+.ai-promo { background: var(--panel); border-color: color-mix(in srgb, var(--ai) 30%, transparent); }
 .ai-promo .stat-icon { color: var(--ai-text); background: color-mix(in srgb, var(--ai) 12%, transparent); border-color: color-mix(in srgb, var(--ai) 30%, transparent); }
 
 .roadmap-part { display: flex; align-items: center; gap: 10px; }
@@ -558,7 +552,7 @@ section.card { margin-top: 14px; }
 .toaster { position: fixed; z-index: 120; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; gap: 8px; width: min(520px, calc(100vw - 24px)); pointer-events: none; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 14px; background: var(--text); color: var(--bg); box-shadow: var(--shadow-lg); animation: rise 0.25s var(--ease); font-size: 0.92rem; }
 .toast > span { flex: 1; }
-.toast.good > .icon:first-child { color: #4ade80; }
+.toast.good > .icon:first-child { color: var(--good); }
 .toast-action { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 8px; background: rgb(128 128 128 / 0.3); color: inherit; font-weight: 600; white-space: nowrap; text-decoration: none !important; }
 .toast-action:hover { background: rgb(128 128 128 / 0.45); }
 
@@ -655,7 +649,7 @@ body.resizing { cursor: col-resize; user-select: none; }
 .codeblock .chip-btn.ask { background: rgb(129 140 248 / 0.2); color: #c7ccff; }
 .codeblock .chip-btn.ask:hover { background: rgb(129 140 248 / 0.32); color: #fff; }
 .output .explain-error { margin-top: 10px; font-family: var(--font); }
-.ai-promo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 8px 0; background: linear-gradient(120deg, var(--brand-soft), transparent 60%), var(--surface); }
+.ai-promo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 8px 0; background: var(--surface); }
 .ai-promo > div { flex: 1; min-width: 240px; }
 .ai-promo p { margin: 2px 0 0; }
 

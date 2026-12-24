@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import math
 import os
 import re
 import secrets
@@ -19,6 +20,7 @@ from .runner import run, toolchains
 
 LOCAL = re.compile(r"^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$")
 MERMAID = re.compile(r"^```mermaid\n(.*?)^```", re.S | re.M)
+FENCED = re.compile(r"^```.*?^```", re.S | re.M)
 
 
 def render_markdown(text: str) -> Markup:
@@ -34,9 +36,9 @@ def render_markdown(text: str) -> Markup:
     return Markup(out)
 
 
-def minutes(*texts: str, extra: int = 3) -> int:
-    """Rough study time: reading at ~150 words a minute plus time to run and tweak the code."""
-    return round(sum(len(t.split()) for t in texts) / 150) + extra
+def minutes(*texts: str) -> int:
+    """Reading time of the prose (code and diagrams left out) at 220 words a minute, never less than 1."""
+    return max(1, math.ceil(sum(len(FENCED.sub("", t).split()) for t in texts) / 220))
 
 
 @lru_cache(maxsize=1)
@@ -48,7 +50,7 @@ def course_index() -> list[dict]:
         items += [{"id": f"b:{lang}/{l.slug}", "kind": "basics", "group": f"{name} basics", "lang": lang, "title": l.title,
                    "summary": l.summary, "href": f"/basics/{lang}/{l.slug}", "minutes": minutes(l.body)} for l in lessons]
     items += [{"id": f"c:{c.slug}", "kind": "concept", "group": "OOP concepts", "title": c.title, "icon": c.icon, "order": c.order,
-               "summary": c.summary, "href": f"/concepts/{c.slug}", "minutes": minutes(c.body, c.sections.get("python", ""), extra=3 + 2 * len(c.widgets) + len(c.quiz))}
+               "summary": c.summary, "href": f"/concepts/{c.slug}", "minutes": minutes(c.body, c.sections.get("python", ""))}
               for c in content.concepts()]
     items += [{"id": f"p:{p.slug}", "kind": "project", "group": "Projects", "title": p.title, "icon": p.icon, "level": p.level,
                "summary": p.summary, "href": f"/projects/{p.slug}", "steps": len(p.steps), "minutes": 20 + 8 * len(p.steps)}

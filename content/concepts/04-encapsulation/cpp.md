@@ -22,11 +22,18 @@ private:                                  // the implementation
 };
 ```
 
-- `class` members are **private by default**, `struct` members **public by default**. That's the only difference.
-- Access is checked **at compile time**. There's no run-time cost and no way around it short of undefined-behaviour hacks.
-- Access is **per class, not per object**: one `Account` method may read another `Account`'s private members (useful in copy constructors and `operator==`).
-- `friend` grants one function or class full access. Use sparingly, for tightly coupled helpers like `operator<<`.
+A label such as `private:` applies to every member after it until the next label. Members of a `class` are private until a label says otherwise, and members of a `struct` are public; that default is the only difference between the two keywords. A `friend` declaration names one function or class that receives full access. Use it for a helper that is logically part of the class but cannot be a member, such as an output operator.
 
 ### Const for read-only access
-Return internals by `const&` and mark accessors `const`:
-`const std::string& owner() const { return owner_; }`. Callers can look but not modify, and no copy is made.
+
+To let callers look at internal data without copying it or changing it, return a `const` reference from a `const` method: `const std::string& owner() const { return owner_; }`. The caller gets the real string, and the compiler rejects any attempt to modify it through that reference.
+
+### Trace the example
+
+`Savings s("Ada")` uses the constructor that `Savings` inherits from `Account`. `s.deposit(100)` passes the check, raises `balance_` to `100` and calls the protected `log`, which adds one line to `history_`. The first output line is `balance: 100`.
+
+`s.deposit(-5)` throws `std::invalid_argument` before any member changes, and the handler prints `rule enforced: deposit must be positive`. `s.log_size()` is a `Savings` method that calls the protected `entries()`. That compiles because subclasses may use protected members, and it prints `1`.
+
+`audit(s)` is not a member of `Account`, yet it prints the private `owner_`, because the class declared it a `friend`. `s.same_balance_as(other)` reads `other.balance_`, a private member of a different object. That is legal because access is granted per class, and it prints `true` since both balances are `100`.
+
+The two commented lines are the ones the compiler refuses. Enable either and g++ reports `error: 'int Account::balance_' is private within this context`. The first is inside `Savings`, which shows that a subclass has no access to private members of its parent.

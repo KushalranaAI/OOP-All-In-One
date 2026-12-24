@@ -4,7 +4,7 @@
 class Animal {
 public:
     explicit Animal(std::string name) : name_(std::move(name)) {}
-    virtual ~Animal() = default;                       // ALWAYS virtual in a base class
+    virtual ~Animal() = default;                       // virtual in every base class
     virtual std::string speak() const { return "..."; }
     std::string describe() const { return name_ + " says " + speak(); }
 protected:
@@ -20,16 +20,20 @@ private:
 };
 ```
 
-- The base part is constructed **first** (in the initialiser list), then the members, then the constructor body. Destruction runs in reverse.
-- Use `public` inheritance for is-a. (`private` inheritance means "implemented-in-terms-of", which is rare.)
-- A base class used polymorphically needs a **virtual destructor**, or `delete` through a base pointer won't run the derived destructor.
-- `override` makes the compiler check that you really override something (it catches typos and const mismatches).
-- `using Animal::Animal;` inherits the parent's constructors.
+`: public Animal` declares the parent. `public` inheritance is the form that means "is a"; the `private` form means "is implemented using" and is rare. The base part is constructed first, by the call `Animal(std::move(name))` in the initialiser list, then the members, then the constructor body. Destruction runs in the reverse order. `using Animal::Animal;` in a subclass inherits the parent's constructors without retyping them.
 
-### Memory layout
-A `Dog` object **contains** an `Animal` sub-object at its start, followed by `Dog`'s own members, plus a hidden
-**vptr** if the class has virtual functions.
+Two keywords protect you. `virtual` on the destructor makes `delete` through an `Animal*` run the destructor of the real class. `override` asks the compiler to confirm that the function replaces a virtual function of the parent, which catches a misspelt name or a missing `const`.
 
-### Multiple inheritance
-Allowed, but two parents with the same base give the derived class **two copies** of that base unless you write
-`class B : virtual public A`. Ambiguous member names are compile errors you fix with `B::hello()`.
+### Memory layout and multiple inheritance
+
+A `Dog` object contains an `Animal` part at its start, followed by `Dog`'s own members. A class with virtual functions also holds one hidden pointer, the **vptr**, which lesson 7 explains. With two parents that share a base, the object contains two copies of that base unless both parents inherit it with `virtual`, as in `class B : virtual public A`.
+
+### Trace the example
+
+The lines under `building:` show construction order. `Animal("Generic")` prints one line. For `Dog("Rex", "beagle")` the `Animal` constructor runs first and prints `Animal part of Rex built`, and only then does the `Dog` body print `Dog part built`. `Puppy` uses the constructor it inherited from `Dog`, so the same two lines appear for `Bit`.
+
+The vector stores `std::unique_ptr<Animal>`, so the loop sees only the type `Animal`. `describe()` and `speak()` are virtual, so each call runs the version of the object's real class: `Generic says ...`, then `Rex says Woof (a beagle)`, where `Dog::describe` calls `Animal::describe` by name and adds the breed, then `Bit says Yip (a corgi)`.
+
+`dynamic_cast<Dog*>(a)` asks at run time whether the object behind an `Animal*` is a `Dog` or a subclass of it. It returns a null pointer if not. Here the object is a `Puppy`, so the cast succeeds and `d->speak()` prints `Yip`.
+
+The sizes confirm the layout with GCC on a 64-bit system: `Animal` is 40 bytes (an 8-byte vptr and a 32-byte string) and `Dog` is 72, the `Animal` part plus the second string.

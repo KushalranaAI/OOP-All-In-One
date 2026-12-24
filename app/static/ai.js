@@ -212,7 +212,7 @@
     const text = main.innerText.replace(/\n{3,}/g, "\n\n").trim();
     return { key: kind === "general" ? "general" : id || path, kind, title, lang: LANG_NAME[lang] || "Python", text };
   }
-  const SYSTEM = `You are a patient, precise programming tutor built into "OOP All-in-One", a course by Kushal Rana that teaches object-oriented programming in Python, C++ and JavaScript side by side: classes and objects, how objects live in memory, self/this, encapsulation, lifecycle, inheritance (MRO, prototype chains, vtables), polymorphism, abstraction, composition, operator overloading, SOLID and design patterns.
+  const SYSTEM = `You are a patient, precise programming tutor built into "Kuna Learn · OOP", a learning path by Kushal Rana that teaches object-oriented programming in Python, C++ and JavaScript side by side: classes and objects, how objects live in memory, self/this, encapsulation, lifecycle, inheritance (MRO, prototype chains, vtables), polymorphism, abstraction, composition, operator overloading, SOLID and design patterns.
 
 How to answer:
 - Teach, don't just tell. Start with the intuition in one or two sentences, then show code.

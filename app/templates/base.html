@@ -1,6 +1,6 @@
 {% from "_icons.html" import icon, credit, brand_mark, ring, status, lang_badge with context %}
 <!doctype html>
-<html lang="en" data-lang="python" data-theme="dark">
+<html lang="en" data-lang="python" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,20 +8,20 @@
   <meta name="base-path" content="{{ request.script_root }}">
   {% if hosted %}<meta name="hosted" content="1">{% endif %}
   {% if live_reload %}<meta name="live-reload" content="1">{% endif %}
-  <title>{% block title %}Learn OOP in Python, C++ & JavaScript{% endblock %} · {{ BRAND.product }}</title>
-  <meta name="description" content="An interactive course on object-oriented programming in Python, C++ and JavaScript: step-through memory traces, runnable code and step-by-step projects. Part of Learn in Public, built by {{ BRAND.name }}.">
+  <title>{% block doc_title %}{% block title %}{% endblock %} · {{ BRAND.product }} {{ BRAND.path }}{% endblock %}</title>
+  <meta name="description" content="An interactive course on object-oriented programming in Python, C++ and JavaScript: step-through memory traces, runnable code and step-by-step projects. Part of Kuna Learn, built by {{ BRAND.name }}.">
   <meta name="author" content="{{ BRAND.name }}">
-  <meta property="og:site_name" content="{{ BRAND.product }}">
-  <meta property="og:title" content="{{ BRAND.product }} - built by {{ BRAND.name }}">
+  <meta property="og:site_name" content="{{ BRAND.product }} · {{ BRAND.path }}">
+  <meta property="og:title" content="{{ BRAND.product }} · {{ BRAND.path }}, built by {{ BRAND.name }}">
   <meta property="og:description" content="Understand objects from the inside, in Python, C++ and JavaScript side by side.">
   <meta name="twitter:site" content="@KushalranaAI">
-  <meta name="theme-color" content="#0a0c10">
+  <meta name="theme-color" content="#ffffff">
   <link rel="me" href="{{ BRAND.links[0].href }}">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cg fill='none' stroke='%2303130c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 7.5l7.5 4.2v8.6L16 24.5l-7.5-4.2v-8.6z'/%3E%3Cpath d='M8.5 11.7 16 16l7.5-4.3M16 16v8.5'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 7.5l7.5 4.2v8.6L16 24.5l-7.5-4.2v-8.6z'/%3E%3Cpath d='M8.5 11.7 16 16l7.5-4.3M16 16v8.5'/%3E%3C/g%3E%3C/svg%3E">
   <script>
-    (function () {     // before first paint, so there is no flash of the wrong theme or language. Dark unless you chose light.
-      var d = document.documentElement, t = "dark";
-      try { d.dataset.lang = localStorage.getItem("oop-lang") || "python"; t = localStorage.getItem("oop-theme") === "light" ? "light" : "dark"; } catch (e) {}
+    (function () {     // before first paint, so there is no flash of the wrong theme or language. Day unless you chose night.
+      var d = document.documentElement, t = "light";
+      try { d.dataset.lang = localStorage.getItem("oop-lang") || "python"; t = localStorage.getItem("oop-theme") === "dark" ? "dark" : "light"; } catch (e) {}
       d.dataset.theme = t;
       d.style.colorScheme = t;
     })();
@@ -44,7 +44,7 @@
 
   <header class="nav">
     <button type="button" class="icon-btn menu-btn" data-menu aria-label="Course outline" aria-controls="outline" aria-expanded="false">{{ icon("menu") }}</button>
-    <a href="{{ url_for('home') }}" class="brand" aria-label="{{ BRAND.product }}, home">{{ brand_mark(26) }} <span>{{ BRAND.product }}</span></a>
+    <a href="{{ url_for('home') }}" class="brand" aria-label="{{ BRAND.product }} {{ BRAND.path }}, home">{{ brand_mark(26) }} <span>{{ BRAND.product }} <small>{{ BRAND.path }}</small></span></a>
     <nav aria-label="Main">
       {% for href, label, ic, prefix in [(url_for('track', lang='python'), 'Basics', 'book', '/basics/'), (url_for('concepts_index'), 'Concepts', 'blocks', '/concepts/'),
                                          (url_for('projects_index'), 'Projects', 'rocket', '/projects/'), (url_for('playground'), 'Playground', 'terminal', '/playground'),
@@ -65,16 +65,11 @@
       {% for lang, info in LANGS.items() %}<option value="{{ lang }}">{{ {"python": "Py", "cpp": "C++", "javascript": "JS"}[lang] }}</option>{% endfor %}
       <option value="all">All 3</option>
     </select>
-    <a href="{{ url_for('progress') }}" class="nav-progress{{ ' active' if path == '/progress' }}" data-streak title="Your progress">{{ icon("trophy", 15, "i-trophy") }}{{ icon("flame", 15, "i-flame") }} <span class="nav-label">Progress</span></a>
+    <a href="{{ url_for('progress') }}" class="nav-progress{{ ' active' if path == '/progress' }}" title="Your progress">{{ icon("trophy", 15) }} <span class="nav-label">Progress</span></a>
     <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme">{{ icon("sun", 18, "t-light") }}{{ icon("moon", 18, "t-dark") }}</button>
     <button type="button" class="ai-chip" data-ai-toggle aria-pressed="false" aria-controls="ai-panel" title="Ask the AI tutor (Ctrl+/)">{{ icon("sparkles", 14) }} <span class="nav-label">Ask AI</span></button>
     <div class="read-progress" aria-hidden="true"><div></div></div>
   </header>
-
-  {% if hosted %}
-  <div class="hosted-banner" role="note">{{ icon("info", 15) }}<span>Hosted preview: Run shows each program's expected output.
-    To run and edit code on your machine, <a href="{{ REPO_URL }}" target="_blank" rel="noopener">clone the repo</a> and run <code>python start.py</code>.</span></div>
-  {% endif %}
 
   <div class="app-body{{ ' has-outline' if has_outline }}">
     <nav class="outline" id="outline" aria-label="Course outline">

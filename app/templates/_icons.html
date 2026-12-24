@@ -24,7 +24,6 @@
   "circle-check": '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>',
   "circle-half": '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/>',
   "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  "flame": '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5Z"/>',
   "x": '<path d="M6 6l12 12M18 6 6 18"/>',
   "copy": '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
   "reset": '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
@@ -37,7 +36,6 @@
   "lightbulb": '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/>',
   "download": '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   "trash": '<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
-  "calendar": '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   "layers": '<path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
   "map": '<path d="m9 3-6 3v15l6-3 6 3 6-3V3l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/>',
   "sparkles": '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/>',
@@ -61,11 +59,11 @@
   "youtube": '<path fill-rule="evenodd" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8C22 15.2 22 12 22 12s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/>',
 } %}
 
-{# The credit strip at the bottom of every page: the same signature as every Learn in Public app. #}
+{# The credit strip at the bottom of every page: the same signature as every Kuna Learn path. #}
 {% macro credit() -%}
 <footer class="credit">
   <span class="credit-text"><span class="credit-wide">Built by </span><a href="{{ BRAND.links[0].href }}" target="_blank" rel="noopener noreferrer">{{ BRAND.name }}</a>
-    · <span class="credit-wide">Part of </span><a href="{{ BRAND.family.href }}" title="{{ BRAND.family.name }}: every roadmap by {{ BRAND.name }}">{{ BRAND.family.name }}</a></span>
+    · <span class="credit-wide">Part of </span><a href="{{ BRAND.family.href }}" title="{{ BRAND.family.name }}: every path by {{ BRAND.name }}">{{ BRAND.family.name }}</a></span>
   <nav class="credit-links" aria-label="{{ BRAND.name }} on the web">{% for l in BRAND.links %}<a href="{{ l.href }}" target="_blank" rel="noopener noreferrer me" title="{{ BRAND.name }} on {{ l.label }}" aria-label="{{ BRAND.name }} on {{ l.label }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">{{ MARKS[l.id]|safe }}</svg></a>{% endfor %}</nav>
 </footer>
 {%- endmacro %}

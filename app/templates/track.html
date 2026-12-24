@@ -22,7 +22,7 @@
   <li><a class="lesson-row" href="{{ url_for('lesson', lang=lang, slug=l.slug) }}">
     <span class="lesson-num" data-num="{{ id }}">{{ '%02d'|format(l.order) }}</span>
     <span class="lesson-main"><b>{{ l.title }}</b><span class="muted small">{{ l.summary }}</span></span>
-    <span class="lesson-meta"><span class="muted small">{{ icon("clock", 12) }} {{ info.minutes }} min</span></span>
+    <span class="lesson-meta"><span class="muted small">{{ icon("clock", 12) }} {{ info.minutes }} min read</span></span>
     {{ icon("chevron-right", 18, "go") }}
   </a></li>
   {% endfor %}

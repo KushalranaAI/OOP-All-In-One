@@ -113,7 +113,7 @@
             <div class="tr-col"><h5>${esc(cfg.heapLabel || "Heap (objects)")}</h5><div class="tr-heap"></div></div><svg class="tr-svg"></svg></div>
         </div>
       </div>
-      <kr-guide class="kr-host" name="boxy" size="84"><div class="tr-note"></div></kr-guide><pre class="tr-out" hidden></pre>`;
+      <kr-guide class="kr-host"><div class="tr-note"></div></kr-guide><pre class="tr-out" hidden></pre>`;
     let i = 0;
     const go = (n) => { i = Math.max(0, Math.min(cfg.steps.length - 1, n)); render(el, cfg, i); };
     el.querySelector(".tr-controls").addEventListener("click", (e) => {

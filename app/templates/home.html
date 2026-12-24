@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon, ring, status, lang_badge with context %}
-{% block title %}Learn objects by building them{% endblock %}
+{% block doc_title %}{{ BRAND.product }} · {{ BRAND.path }}{% endblock %}
 {% block content %}
 {% set all_ids = course|map(attribute="id")|list %}
 {% set basics_count = course|selectattr("kind", "equalto", "basics")|list|length %}
@@ -8,7 +8,7 @@
 <div class="home">
   <section class="hero">
     <div class="hero-copy">
-      <p class="eyebrow" data-hero-eyebrow>Python · C++ · JavaScript · runs locally · no account</p>
+      <p class="eyebrow">{{ BRAND.product }} · {{ BRAND.path }}</p>
       <h1 data-hero-title>Learn objects by <em>building</em> them.</h1>
       <p class="lead" data-hero-lead>See how a class becomes an object in memory, why <code>self</code>, <code>this</code> and <code>this-&gt;</code>
         differ, and how a method call finds its code, in three languages side by side. Then build five projects.</p>
@@ -62,7 +62,6 @@
       <div class="stats" aria-label="Your stats">
         <div class="stat-card"><span class="stat-icon">{{ icon("circle-check") }}</span><div><div class="stat-value" data-stat="done">0</div><div class="muted small">Lessons &amp; concepts done</div></div></div>
         <div class="stat-card"><span class="stat-icon">{{ icon("clock") }}</span><div><div class="stat-value" data-stat="time">0 min</div><div class="muted small">Time invested</div></div></div>
-        <div class="stat-card"><span class="stat-icon">{{ icon("flame") }}</span><div><div class="stat-value" data-stat="streak">0</div><div class="muted small">Day streak <span data-stat="best"></span></div></div></div>
         <div class="stat-card"><span class="stat-icon">{{ icon("rocket") }}</span><div><div class="stat-value" data-stat="projects">0 / {{ nav_projects|length }}</div><div class="muted small">Projects finished</div></div></div>
       </div>
     </div>

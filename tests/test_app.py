@@ -12,7 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import content, create_app  # noqa: E402
+from app import content, create_app, minutes  # noqa: E402
 from app.runner import run, toolchains  # noqa: E402
 from scripts.build_pages import all_paths, build  # noqa: E402
 
@@ -168,7 +168,35 @@ def test_hosted_copy_has_no_run_api_and_explains_why():
     c = create_app(hosted=True).test_client()
     assert c.post("/api/run", json={"lang": "python", "code": "print(1)"}).status_code == 404
     page = c.get("/").get_data(as_text=True)
-    assert 'name="hosted"' in page and "hosted-banner" in page and 'name="run-token" content=""' in page
+    assert 'name="hosted"' in page and 'name="run-token" content=""' in page
+    assert "hosted-banner" not in page and "Hosted preview" not in page          # no permanent banner: the notice sits by the feature
+    assert "This hosted copy shows each program's expected output" in page
+    assert "The playground needs the local app to run code" in c.get("/playground").get_data(as_text=True)
+
+
+def test_brand_titles_and_no_streaks_or_mascots(client):
+    c, _ = client
+    home = c.get("/").get_data(as_text=True)
+    concept = c.get(f"/concepts/{CONCEPTS[0].slug}").get_data(as_text=True)
+    assert "<title>Kuna Learn · OOP</title>" in home and '<p class="eyebrow">Kuna Learn · OOP</p>' in home
+    assert f"<title>{CONCEPTS[0].title} · Kuna Learn OOP</title>" in concept
+    for page in (home, concept, c.get("/progress").get_data(as_text=True)):
+        assert "<span>Kuna Learn <small>OOP</small></span>" in page
+        assert 'href="https://kushalranaai.github.io/kuna-learn/"' in page and ">Kuna Learn</a>" in page
+        assert not re.search(r"[Ss]treak|Learn in Public|OOP All-in-One|name=\"pip\"", page)
+    assert '<kr-guide class="kr-announce"></kr-guide>' in concept and " min read</span>" in concept
+
+
+@pytest.mark.parametrize("concept", CONCEPTS, ids=lambda c: c.slug)
+def test_no_section_heading_sits_empty(client, concept):
+    c, _ = client
+    page = c.get(f"/concepts/{concept.slug}").get_data(as_text=True)
+    assert not re.search(r"</h2>\s*(<article[^>]*>\s*)?<h2", page), "an h2 is followed straight by another h2"
+
+
+def test_reading_time_is_prose_only_at_220_words_a_minute():
+    assert minutes("") == 1 and minutes("word " * 220) == 1 and minutes("word " * 221) == 2
+    assert minutes("word " * 220, "```python\n" + "x = 1\n" * 500 + "```\n") == 1          # code is not prose
 
 
 def test_static_site_builds_with_working_links(tmp_path):

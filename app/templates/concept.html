@@ -13,7 +13,7 @@
   <h1>{{ c.icon }} {{ c.title }}</h1>
   <p class="lead">{{ c.summary }}</p>
   <div class="meta-row">
-    <span class="pill">{{ icon("clock", 13) }} {{ info.minutes }} min</span>
+    <span class="pill">{{ icon("clock", 13) }} {{ info.minutes }} min read</span>
     {% for lang in c.examples %}<span class="pill">{{ lang_badge(lang) }} runnable</span>{% endfor %}
     {% if c.quiz %}<span class="pill">{{ icon("target", 13) }} {{ c.quiz|length }}-question check</span>{% endif %}
     <span class="pill good" data-done-pill="c:{{ c.slug }}" hidden>{{ icon("check", 13) }} understood</span>
@@ -26,8 +26,9 @@
 
 <div class="with-toc">
   <div class="lesson-body">
-    <kr-guide class="kr-announce" name="pip" say="Read this one so you can explain it. At the end I'll ask you to tell it back to me, before you see the key points."></kr-guide>
-    <section id="idea"><h2 class="section-title">The idea</h2><article class="prose" id="the-article">{{ c.body | md }}</article></section>
+    <kr-guide class="kr-announce"></kr-guide>
+    {# every body opens with its own heading; "The idea" is drawn only above text that has none, so no heading sits empty #}
+    <section id="idea">{% if not c.body.lstrip().startswith('#') %}<h2 class="section-title">The idea</h2>{% endif %}<article class="prose" id="the-article">{{ c.body | md }}</article></section>
 
     {% if c.widgets %}
     <section id="interactive"><h2 class="section-title">Interactive</h2>
@@ -87,7 +88,7 @@
 
     <kr-recall world="oop" lesson-id="c:{{ c.slug }}" title="{{ c.title }}" href="{{ url_for('concept', slug=c.slug) }}" source="#the-article"></kr-recall>
     <div class="finish card">
-      <div><b>Got it?</b><p class="muted small">Mark it and it counts towards your progress and streak.</p></div>
+      <div><b>Got it?</b><p class="muted small">Mark it and it counts towards your progress.</p></div>
       {{ complete_button('c:' ~ c.slug, "Mark as understood", "Understood") }}
     </div>
 

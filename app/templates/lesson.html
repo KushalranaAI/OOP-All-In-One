@@ -11,14 +11,14 @@
   <h1>{{ lesson.title }}</h1>
   <p class="lead">{{ lesson.summary }}</p>
   <div class="meta-row">
-    <span class="pill">{{ icon("clock", 13) }} {{ info.minutes }} min</span>
+    <span class="pill">{{ icon("clock", 13) }} {{ info.minutes }} min read</span>
     <span class="pill good" data-done-pill="b:{{ lang }}/{{ lesson.slug }}" hidden>{{ icon("check", 13) }} done</span>
   </div>
 </header>
 
 <div class="with-toc">
   <div class="lesson-body">
-    <kr-guide class="kr-announce" name="pip" say="Read this one so you can explain it. At the end I'll ask you to tell it back to me, before you see the key points."></kr-guide>
+    <kr-guide class="kr-announce"></kr-guide>
     <article class="prose" id="the-article" data-code-lang="{{ lang }}" data-toc-source>{{ lesson.body | md }}</article>
     <kr-recall world="oop" lesson-id="b:{{ lang }}/{{ lesson.slug }}" title="{{ lesson.title }}" href="{{ url_for('lesson', lang=lang, slug=lesson.slug) }}" source="#the-article"></kr-recall>
     <div class="finish card">

@@ -2,7 +2,7 @@
 
 ```js
 class Account {
-  #balance = 0;                       // truly private: only code inside this class body can touch it
+  #balance = 0;                       // private: only code inside this class body can touch it
   #history = [];
 
   constructor(owner) {
@@ -22,17 +22,27 @@ class Account {
 }
 ```
 
-- `obj.#balance` outside the class is a **SyntaxError**: the program won't even load.
-- Private names don't show up in `Object.keys`, `JSON.stringify` or `for…in`.
-- Subclasses **can't** see the parent's `#fields`. There is no "protected" in JavaScript, so `_name` is the convention.
-- `#balance in obj` checks whether an object has that private field (a "brand check").
+A private field must be declared at the top of the class body before it is used; you cannot add one to an object later. Fields and methods can both be private. The expression `#balance in obj` asks whether `obj` has that private field, which is a reliable test that an object was built by this class.
 
 ### Before `#`: closures
-The classic way to get privacy is to keep data in a closure that only the returned methods can see:
+
+Older code gets privacy from a **closure**: a function that keeps access to the variables of the function it was created in. The variable `count` below is reachable only through the two methods that were created next to it.
 
 ```js
 function makeCounter() {
-  let count = 0;                      // invisible to the outside world
+  let count = 0;                      // not reachable from outside
   return { increment: () => ++count, get value() { return count; } };
 }
 ```
+
+You will also see `_name` used as a convention for "internal", as in Python. It is not enforced.
+
+### Trace the example
+
+`new Savings("Ada")` runs the `Account` constructor, which creates the private fields `#balance = 0` and `#history = []` and the public property `owner`. `acct.deposit(100)` passes the check and raises `#balance` to `100`, so the getter prints `balance: 100`.
+
+`acct.balance = 1_000_000` assigns to a property that has a getter and no setter. In this script the assignment is ignored without any message, and the next line prints `still: 100`. In **strict mode**, which applies inside every class body and every module, the same line throws `TypeError: Cannot set property balance of #<Account> which has only a getter`. Silent failure is the worse of the two, which is one reason to write modules.
+
+`acct.deposit(-5)` throws a `RangeError` before the balance changes. `JSON.stringify(acct)` prints `{"owner":"Ada"}`: private fields are not properties, so they are left out. `Account.isAccount(acct)` is `true` and `Account.isAccount({ owner: "fake" })` is `false`, because only objects built by the constructor have the `#balance` field.
+
+Enable the commented `peek()` method in `Savings` and the file stops loading, with `SyntaxError: Private field '#balance' must be declared in an enclosing class`. A subclass is outside the braces of `Account`.

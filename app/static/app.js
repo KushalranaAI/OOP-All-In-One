@@ -57,23 +57,6 @@
   const state = (id) => (P.done[id] ? "done" : P.visited[id] ? "started" : "new");
   const projectSteps = (slug) => (BY_ID[`p:${slug}`]?.steps || 0);
 
-  function streak() {
-    const days = new Set(Object.keys(P.days));
-    const d = new Date();
-    const activeToday = days.has(today(d));
-    if (!activeToday) d.setDate(d.getDate() - 1);
-    let current = 0;
-    while (days.has(today(d))) { current++; d.setDate(d.getDate() - 1); }
-    let longest = 0, run = 0, prev = null;
-    for (const day of [...days].sort()) {
-      const t = new Date(day + "T00:00:00");
-      run = prev && (t - prev) / 864e5 === 1 ? run + 1 : 1;
-      longest = Math.max(longest, run);
-      prev = t;
-    }
-    return { current, longest, activeToday };
-  }
-
   function setDone(id, on) {
     if (on) { P.done[id] = Date.now(); bump(); } else delete P.done[id];
     save();
@@ -121,20 +104,13 @@
       b.setAttribute("aria-pressed", on);
       b.closest("li")?.classList.toggle("done", on);
     });
-    const s = streak(), st = $("[data-streak]");
-    if (st) {
-      st.classList.toggle("streaking", s.current > 0);
-      st.classList.toggle("today", s.activeToday);
-      st.title = s.current === 0 ? "Your progress" : s.activeToday ? "You've learned today: streak safe" : "Learn something today to keep your streak";
-      st.querySelector(".nav-label").textContent = s.current > 0 ? `${s.current}-day streak` : "Progress";
-    }
-    paintStats(s);
+    paintStats();
     paintDashboard();
     paintFamily();
     paintWorld();
   }
 
-  // The Learn in Public "Roadmaps" switcher saves this course's progress, so the hub and the other roadmaps can show it.
+  // The Kuna Learn "Paths" switcher saves this path's progress, so the hub and the other paths can show it.
   function paintFamily() {
     const el = $("[data-roadmaps]");
     if (!el) return;
@@ -145,7 +121,7 @@
     if (resume) { el.setAttribute("resume-href", resume.href); el.setAttribute("resume-label", resume.title); }
   }
 
-  // The Lantern map on the home page: one stop per part of the course (lesson titles repeat across the three languages).
+  // The path overview on the home page: one stop per part of the course (lesson titles repeat across the three languages).
   // Set through attributes, because this runs before the <kr-world> module has defined the element.
   function paintWorld() {
     const el = $("kr-world");
@@ -158,7 +134,7 @@
     if (next) { el.setAttribute("here", next.group); el.setAttribute("resume-href", next.href); el.setAttribute("resume-label", next.title); }
   }
 
-  function paintStats(s) {
+  function paintStats() {
     const lessons = COURSE.filter((c) => c.kind !== "project");
     const done = lessons.filter((c) => isDone(c.id));
     let minutes = done.reduce((n, c) => n + c.minutes, 0);
@@ -171,9 +147,6 @@
     const set = (k, v) => $$(`[data-stat="${k}"]`).forEach((el) => (el.textContent = v));
     set("done", `${done.length}`);
     set("time", minutes >= 60 ? `${(minutes / 60).toFixed(1)} h` : `${minutes} min`);
-    set("streak", `${s.current}`);
-    set("longest", `${s.longest}`);
-    set("best", s.longest > s.current ? `· best ${s.longest}` : "");
     set("projects", `${projects.filter((p) => isDone(p.id)).length} / ${projects.length}`);
   }
 
@@ -190,7 +163,6 @@
     const all = COURSE.length, done = COURSE.filter((c) => isDone(c.id)).length;
     const resume = P.last && BY_ID[P.last] && !isDone(P.last) ? BY_ID[P.last] : null;
     const next = resume || nextAfter(P.last || COURSE[0].id);
-    $("[data-hero-eyebrow]").textContent = `Welcome back · ${done} of ${all} pages done`;
     if (done >= all) $("[data-hero-title]").innerHTML = "You <em>built</em> the whole course.";
     if (next) { cta.href = next.href; cta.querySelector("span").textContent = `${resume ? "Continue" : "Next"}: ${next.title}`; }
     else cta.hidden = true;
@@ -241,7 +213,7 @@
   }
 
   // ---------------------------------------------------------------- theme
-  // ---------------------------------------------------------------- theme: dark by default, light on request (same as every Learn in Public app)
+  // ---------------------------------------------------------------- theme: day by default, night on request (same as every Kuna Learn path)
   const themeBtn = $("[data-theme-toggle]");
   function applyTheme(theme) {
     root.dataset.theme = theme;
@@ -264,12 +236,12 @@
     const dark = root.dataset.theme === "dark";
     return { startOnLoad: false, securityLevel: "strict", theme: "base", fontFamily: FONT,
       themeVariables: dark
-        ? { darkMode: true, fontFamily: FONT, background: "#1b1a3a", primaryColor: "#242347", primaryTextColor: "#f1eeff", primaryBorderColor: "#9d8cff",
-            secondaryColor: "#242347", tertiaryColor: "#242347", lineColor: "#9a94bf", textColor: "#cbc6e8", mainBkg: "#242347", nodeBorder: "#9d8cff",
-            clusterBkg: "#242347", clusterBorder: "#3d3b6c", edgeLabelBackground: "#1b1a3a", classText: "#f1eeff" }
-        : { fontFamily: FONT, background: "#fffdf8", primaryColor: "#f3ecdf", primaryTextColor: "#211d3f", primaryBorderColor: "#5b45e0",
-            secondaryColor: "#f3ecdf", tertiaryColor: "#f7f2e8", lineColor: "#696486", textColor: "#433e68", mainBkg: "#f3ecdf", nodeBorder: "#5b45e0",
-            clusterBkg: "#f7f2e8", clusterBorder: "#d7ccb7", edgeLabelBackground: "#fffdf8", classText: "#211d3f" } };
+        ? { darkMode: true, fontFamily: FONT, background: "#161617", primaryColor: "#2c2c2e", primaryTextColor: "#f5f5f7", primaryBorderColor: "#8e8e93",
+            secondaryColor: "#1d1d1f", tertiaryColor: "#1d1d1f", lineColor: "#8e8e93", textColor: "#f5f5f7", mainBkg: "#2c2c2e", nodeBorder: "#8e8e93",
+            clusterBkg: "#1d1d1f", clusterBorder: "#3a3a3c", edgeLabelBackground: "#161617", classText: "#f5f5f7" }
+        : { fontFamily: FONT, background: "#ffffff", primaryColor: "#f5f5f7", primaryTextColor: "#1d1d1f", primaryBorderColor: "#8e8e93",
+            secondaryColor: "#ececf0", tertiaryColor: "#fafafc", lineColor: "#8e8e93", textColor: "#1d1d1f", mainBkg: "#f5f5f7", nodeBorder: "#8e8e93",
+            clusterBkg: "#fafafc", clusterBorder: "#d2d2d7", edgeLabelBackground: "#ffffff", classText: "#1d1d1f" } };
   }
   if (window.mermaid) mermaid.initialize(mermaidTheme());
   // Mermaid sizes each box from its label's width, so nothing is drawn until Inter has loaded; otherwise labels are
@@ -540,7 +512,7 @@
     } catch { toast("That file isn't a progress export.", { kind: "bad" }); }
   });
   $("[data-reset-progress]")?.addEventListener("click", () => {
-    if (!confirm("Reset all progress, streaks and activity in this browser?")) return;
+    if (!confirm("Reset all progress and activity in this browser?")) return;
     ["oop-done", "oop-visited", "oop-days", "oop-last"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
     location.reload();
   });

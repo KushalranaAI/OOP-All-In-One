@@ -2,10 +2,11 @@
 
 BRAND = {
     "name": "Kushal Rana",
-    "product": "OOP All-in-One",
+    "product": "Kuna Learn",        # the family; every path shares it
+    "path": "OOP",
     "tagline": "Objects in Python · C++ · JavaScript",
-    # The family of roadmaps this course belongs to (the hub lists them all; see static/design/roadmaps.js).
-    "family": {"name": "Learn in Public", "href": "https://kushalranaai.github.io/learn-in-public/"},
+    # The family of paths this one belongs to (the hub lists them all; see FAMILY.hub in static/design/roadmaps.js).
+    "family": {"name": "Kuna Learn", "href": "https://kushalranaai.github.io/kuna-learn/"},
     "links": [
         {"id": "portfolio", "label": "Portfolio", "href": "https://kushalranaai.github.io/"},
         {"id": "linkedin", "label": "LinkedIn", "href": "https://www.linkedin.com/in/kushal-rana"},

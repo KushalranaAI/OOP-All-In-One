@@ -14,23 +14,23 @@ class Dog {
 const rex = new Dog("Rex", 3);
 ```
 
-### Under the hood: what `new` does
-1. Create a new empty object.
-2. Set its **[[Prototype]]** to `Dog.prototype` (where `bark` lives).
-3. Call the constructor with `this` = the new object.
-4. Return the object (unless the constructor returns a different object).
+### What `new` does
 
-`class Dog` creates a **function** named `Dog` (`typeof Dog === "function"`) plus `Dog.prototype`. Methods are stored
-**once** on the prototype and shared, so they're not copied into each object.
+The `new` operator performs four steps. It creates an empty object. It sets that object's hidden prototype link, written `[[Prototype]]` in the language specification, to `Dog.prototype`. It calls the constructor with `this` set to the new object. Then it returns the object, unless the constructor explicitly returns a different object.
 
-### Without classes
-The same pattern existed before ES2015, and you'll still see it in older code:
+`class Dog` creates a function named `Dog` (`typeof Dog` is `"function"`) and an object, `Dog.prototype`, that holds the methods. A method is stored once there and found by every instance through the prototype link; it is not copied into each object. The same pattern existed before the `class` keyword, and you will still meet it in older code:
 
 ```js
 function OldDog(name) { this.name = name; }
 OldDog.prototype.bark = function () { return this.name + " says woof"; };
 ```
 
-### Common mistakes
-- Forgetting `new`: `Dog("Rex")` throws *"Class constructor Dog cannot be invoked without 'new'"*.
-- `const rex` only stops you re-assigning the *variable*. The object's properties can still change (use `Object.freeze` for that).
+### Trace the example
+
+`new Dog("Rex", 3)` and `new Dog("Pip", 1)` create two objects. `const alias = rex` creates none: it copies the reference, so `alias` and `rex` identify the same object.
+
+`Object.keys(rex)` prints `[ 'name', 'age' ]`, the properties stored on the object itself, called its own properties. `bark` is missing from that list. `rex.bark === pip.bark` is `true` because both lookups end at the one function on `Dog.prototype`, and `Object.hasOwn(rex, "bark")` is `false` for the same reason. The static field `species` belongs to `Dog` itself and is on neither instance.
+
+`alias.age = 4` changes the shared object, so `rex.age` prints `4`. The last line confirms the link that `new` set up in its second step: `Object.getPrototypeOf(rex) === Dog.prototype` is `true`.
+
+Two limits to remember. `Dog("Rex")` without `new` throws `TypeError: Class constructor Dog cannot be invoked without 'new'`. And `const` stops the variable from being reassigned; the object's properties can still change unless you call `Object.freeze` on it.

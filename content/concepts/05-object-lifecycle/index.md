@@ -28,28 +28,53 @@ quiz:
     explain: "Garbage collection timing isn't guaranteed. Use explicit scope-based cleanup."
 ---
 
-## Every object's life has three phases
+An object that holds something other than memory, such as an open file, a network connection or a lock, has to give it back, and the moment it does so depends on when the object dies. C++ destroys an object at a line you can point to. CPython usually does. JavaScript destroys it at no predictable time. This lesson covers how objects are initialised, copied and destroyed, and how to release what they hold reliably in each language.
+
+## The problem: resources outlive the code that used them
+
+A **resource** is anything a program must hand back when it is finished: memory, a file handle, a socket, a database connection, a lock. The operating system limits most of them; a common default on Linux is 1,024 open files per process. Without a lifecycle rule, release is a manual call: open the file, do the work, close the file. If the work raises an exception, the line that closes the file is skipped. That is a **leak**, and a server that leaks one handle per failed request stops accepting connections after about a thousand failures.
+
+The opposite error is releasing too early. A **dangling pointer** or reference is one that still identifies an object after the object has been destroyed, and using it in C++ is undefined behaviour: the program may crash, or may read whatever now occupies that memory. Every lifecycle design answers two questions: who is responsible for the release, and at which point in the program it happens.
+
+The diagram shows the five steps in the life of any object. The languages agree on the first three.
 
 ```mermaid
 flowchart LR
   A["allocate<br/>memory"] --> I["initialise<br/>constructor"] --> U["use<br/>methods"] --> C["clean up<br/>destructor / close"] --> F["free<br/>memory"]
 ```
 
-The languages disagree mostly about the **last two phases**: *when* clean-up happens and *who* triggers it.
+The disagreement is about the last two steps: when clean-up happens and what triggers it.
+
+## When does an object die?
+
+C++ is **deterministic**: the moment is fixed by the source code. An object on the stack is destroyed when execution leaves the block it was declared in, and its **destructor**, a method named `~Class()`, runs at that point. This also holds when the block is left because of an exception. Objects in the same block are destroyed in the reverse of the order they were built. A heap object dies when it is deleted, which in modern code means when the smart pointer that owns it is destroyed.
+
+CPython, the standard Python interpreter, stores a **reference count** in every object: the number of references that currently lead to it. When the count reaches zero the object is freed at once, and its `__del__` method runs if it has one. Two objects that refer to each other never reach zero, so a separate cycle collector searches for such groups from time to time. Other Python implementations, such as PyPy, do not count references at all, so the language itself does not promise prompt destruction. JavaScript uses a **tracing garbage collector**: starting from the roots (global variables, the stack, closures) it marks every object it can reach and frees the rest, at times the engine chooses. JavaScript has no destructors.
 
 | | Python | C++ | JavaScript |
 |---|---|---|---|
-| strategy | reference counting (+ cycle collector) | **you** decide: scope, `delete`, smart pointers | tracing garbage collector |
-| clean-up timing | immediately at count 0 (CPython) | exactly at end of scope | unpredictable |
-| typical tool | `with` statement | RAII (destructors) | `try/finally`, `using` (newer) |
+| strategy | reference counting plus a cycle collector | you decide: scope, smart pointers, `delete` | tracing garbage collector |
+| clean-up timing | at count zero in CPython; later for cycles | exactly at the end of the scope | unpredictable |
+| tool for resources | `with` statement | RAII (destructors) | `try`/`finally`, `using` |
 
-## RAII, the most important C++ idea
-*Resource Acquisition Is Initialisation*: tie every resource (memory, file, lock, socket) to an object whose
-**destructor** releases it. Since destructors run automatically at the end of scope, even when an exception is thrown,
-resources can't leak. `std::unique_ptr`, `std::vector`, `std::fstream` and `std::lock_guard` all work this way.
+## Releasing resources at a known point
+
+C++ builds resource handling on the destructor. The technique is called **RAII**, for "resource acquisition is initialisation": the constructor acquires the resource, the destructor releases it, and the object is placed on the stack. Since the destructor runs whenever the block is left, a function with several `return` statements and code that may throw has no path that skips the release. `std::unique_ptr`, `std::vector`, `std::fstream` and `std::lock_guard` all work this way.
+
+Python and JavaScript cannot use the destructor for this, because it runs late or never. They tie release to leaving a block instead. Python's `with` statement accepts a **context manager**, an object with the methods `__enter__` and `__exit__`, and calls `__exit__` when the block ends, whether normally or through an exception. JavaScript uses `try`/`finally`, and recent runtimes, including Node 24, add the `using` declaration, which calls the object's `[Symbol.dispose]()` method at the end of the block. The principle is the same in all three: connect release to control flow, which you can see, and not to memory reclamation, which you cannot.
 
 ## Copying objects
-Assignment means different things:
 
-- **Python / JavaScript**: `b = a` copies the *reference*. Both names see the same object. Use `copy.deepcopy` / `structuredClone` for independent copies.
-- **C++**: `Dog b = a;` runs the **copy constructor** and makes an independent object. If your class owns raw resources you must define copying correctly (the **rule of three/five**), or better, let members like `std::vector` and `std::unique_ptr` handle it (the **rule of zero**).
+Assignment in Python and JavaScript copies a reference, never an object. To get a second object you ask for a copy, and there are two depths. A **shallow copy** creates a new outer object whose fields refer to the same inner objects as the original. A **deep copy** duplicates everything reachable from the original. Python offers `copy.copy` and `copy.deepcopy`; JavaScript offers the spread syntax `{ ...obj }` for shallow copies and `structuredClone(obj)` for deep ones, which returns plain objects without the original class and refuses functions.
+
+In C++, `Dog b = a;` runs the **copy constructor**. If you do not write one, the compiler generates a version that copies each member. That is correct when the members copy themselves properly, as `std::string` and `std::vector` do, and wrong for a raw pointer, where it copies the address so that two objects later free the same memory. The **rule of zero** says to hold only members that manage themselves and write none of the special functions. The **rule of three** says that if you must write a destructor, a copy constructor or a copy assignment, you need all three, and the **rule of five** adds the two move operations. A type that stands for one unique resource should forbid copying with `= delete` and allow **moving**, which transfers ownership and leaves the source empty.
+
+## What it costs and the mistakes people make
+
+Each strategy has a price. Reference counting adds an increment or decrement to every assignment of a reference and cannot free cycles without help. A tracing collector needs spare memory and pauses the program, usually for milliseconds, at moments you do not choose. C++ pays nothing at run time for scope-based destruction and moves the cost to the programmer, who must decide for every object who owns it. `std::shared_ptr` brings reference counting back, with an extra allocation for the count, so use `std::unique_ptr` unless ownership is truly shared.
+
+The first mistake is trusting the collector to close things. A Python file left to `__del__` closes promptly in CPython until a cycle or a stored traceback keeps the object alive, and then it does not. The second is the unprotected release: a `close()` call that is not in a `finally` block or a `with` statement is skipped by the first exception. In C++ the classic errors are returning a reference to a local variable, copying a class that owns a raw pointer, and using an object after it has been moved from. In Python and JavaScript, a shallow copy that was expected to be independent produces changes that appear in both objects.
+
+## In production
+
+`std::lock_guard` in the C++ standard library is RAII in two lines: its constructor locks a mutex and its destructor unlocks it. The C++ Core Guidelines turn this into rules, R.1 "Manage resources automatically using resource handles and RAII" and CP.20 "Use RAII, never plain `lock()`/`unlock()`", because a manual `unlock()` is skipped by any early return or exception, and the next thread then waits forever. JavaScript shows the other side: the MDN documentation for `FinalizationRegistry` states that a conforming engine is not required to call clean-up callbacks at all. So in every language, release resources with the block-exit tool (`with`, RAII, `try`/`finally` or `using`), and treat `__del__` and finalizers as a last-resort safety net.
